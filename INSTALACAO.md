@@ -70,7 +70,10 @@ node tools/build-sw.mjs
 
 ### Da versão 1 («Aprender com o Tito») para a versão 2 («Aventura do Saber»)
 
-- **Não é preciso desinstalar nada.** Abra a aplicação no iPhone com Internet. Quando aparecer «Há uma nova versão… Atualizar agora», toque no botão.
+- **Não é preciso desinstalar nada.** Abra a aplicação no iPhone com Internet e espere uns segundos.
+  - Na versão 1, a barra «Atualizar agora» só aparece se a atualização for descarregada durante essa visita.
+  - Se a barra não aparecer: **feche a aplicação por completo** (deslizar de baixo para cima e afastar a aplicação) e **volte a abri-la**. A versão nova fica ativa e passa a chamar-se «Aventura do Saber». Se ainda não mudar, repita uma vez.
+  - A partir da versão 2, a barra aparece sempre que houver uma atualização à espera.
 - **O progresso é migrado automaticamente para o primeiro perfil.** Isto inclui as estrelas, as medalhas, os níveis, o TPC, os textos e o PIN. O Tito continua a ser o companheiro de quem já usava a aplicação.
 - **Por precaução, faça antes uma cópia de segurança.** Vá a *Área dos Pais › Dados › Exportar*.
 - **O ícone que já está no ecrã principal continua a funcionar.** Para ver o nome novo «Aventura» por baixo do ícone, remova o ícone antigo e volte a adicioná-lo pelo Safari. Remover o ícone não apaga o progresso enquanto não apagar os dados do Safari. Mesmo assim, faça primeiro a cópia de segurança.

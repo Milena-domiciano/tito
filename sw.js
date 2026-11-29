@@ -1,7 +1,7 @@
 // GERADO por tools/build-sw.mjs — não editar à mão.
 // Estratégia: cache-first para todos os ficheiros da aplicação (funciona offline);
 // uma nova versão é descarregada em segundo plano e ativada quando o utilizador aceita.
-const VERSION = '14f8ed93f2';
+const VERSION = 'c4c836495d';
 const CACHE = 'tito-' + VERSION;
 const ASSETS = [
  "./",

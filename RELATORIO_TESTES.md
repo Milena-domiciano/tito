@@ -126,4 +126,9 @@ Testes novos de perfis e amigos em `adaptive.test.mjs`:
 
 **Revisão manual do conteúdo:** 24 exercícios escolhidos ao acaso estavam todos corretos.
 
+**Atualização de uma instalação da v1, testada no endereço publicado:**
+- O Chrome que tinha a v1 descarregou a v2, que ficou «à espera».
+- A v1 só mostra a barra de atualização se a deteção acontecer durante a própria visita. Por isso, na v1 é preciso fechar a aplicação e voltar a abri-la (instruções em INSTALACAO.md).
+- A v2 passou a mostrar a barra também quando a atualização já está à espera, e procura atualizações quando volta a ficar visível. Testado com uma atualização simulada: ✅
+
 **Continua sem teste:** o Safari num iPhone real.

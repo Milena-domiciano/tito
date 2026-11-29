@@ -89,17 +89,23 @@ window.addEventListener('pagehide', () => save(true));
 
 // ---------- Service worker (offline) ----------
 if ('serviceWorker' in navigator && location.protocol !== 'file:' && !/[?&]nosw/.test(location.search)) {
+  const showUpdate = (sw) => {
+    if (!sw || document.querySelector('.update-bar')) return;
+    const bar = h('div', { class: 'update-bar' }, 'Há uma nova versão da aplicação. O progresso mantém-se. ',
+      h('button', { class: 'btn small primary', onclick: () => { save(true); sw.postMessage('skipWaiting'); } }, 'Atualizar agora'));
+    document.body.append(bar);
+  };
   navigator.serviceWorker.register('./sw.js').then((reg) => {
+    // Uma atualização já descarregada numa visita anterior fica «à espera»: mostrar logo o aviso.
+    if (reg.waiting && navigator.serviceWorker.controller) showUpdate(reg.waiting);
     reg.addEventListener('updatefound', () => {
       const nw = reg.installing;
       nw?.addEventListener('statechange', () => {
-        if (nw.state === 'installed' && navigator.serviceWorker.controller) {
-          const bar = h('div', { class: 'update-bar' }, 'Há uma nova versão da aplicação. O progresso mantém-se. ',
-            h('button', { class: 'btn small primary', onclick: () => { save(true); nw.postMessage('skipWaiting'); } }, 'Atualizar agora'));
-          document.body.append(bar);
-        }
+        if (nw.state === 'installed' && navigator.serviceWorker.controller) showUpdate(nw);
       });
     });
+    // Procurar atualizações quando a aplicação volta a ficar visível (útil no iPhone, onde a app fica aberta em segundo plano).
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
   }).catch(e => console.warn('SW', e));
   let reloaded = false;
   const hadController = !!navigator.serviceWorker.controller; // na 1.ª instalação não é preciso recarregar
