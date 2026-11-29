@@ -22,7 +22,18 @@ export const ACESSORIOS = [
   { id: 'bone', nome: 'Boné', emoji: '🧢', stars: 160 },
   { id: 'coroa', nome: 'Coroa', emoji: '👑', stars: 220 },
   { id: 'capelo', nome: 'Capelo de sábio', emoji: '🎓', stars: 400 },
-];
+  { id: 'oculos_sol', nome: 'Óculos de sol', emoji: '🕶️', stars: 35 },
+  { id: 'flor', nome: 'Flor', emoji: '🌸', stars: 60 },
+  { id: 'papillon', nome: 'Laço ao pescoço', emoji: '🎗️', stars: 90 },
+  { id: 'gorro', nome: 'Gorro de inverno', emoji: '🧶', stars: 130 },
+  { id: 'medalha', nome: 'Medalha de ouro', emoji: '🥇', stars: 190 },
+  { id: 'cozinheiro', nome: 'Chapéu de cozinheiro', emoji: '👨‍🍳', stars: 260 },
+  { id: 'pirata', nome: 'Chapéu de pirata', emoji: '🏴‍☠️', stars: 330 },
+  { id: 'tiara', nome: 'Tiara de estrelas', emoji: '✨', stars: 500 },
+  // Desbloqueados por conquistas (não por estrelas)
+  { id: 'lupa', nome: 'Lupa de explorador', emoji: '🔍', medalha: 'explorador', comoGanhar: 'Ganha-se com a medalha «Explorador do mundo»' },
+  { id: 'protecao', nome: 'Óculos de cientista', emoji: '🥽', medalha: 'cientista', comoGanhar: 'Ganha-se com a medalha «Pequeno cientista»' },
+].sort((a, b) => (a.stars ?? 9999) - (b.stars ?? 9999));
 
 /** Mascotes que a criança pode escolher como companheiro principal. */
 export const MASCOTES = {
@@ -98,7 +109,9 @@ export function checkMedals() {
 export function addStars(n) { getState().rewards.stars += n; }
 const myMascot = () => getState()?.rewards.mascot || 'tito';
 export const unlockedColors = () => CORES.filter(c => (!c.oculta && getState().rewards.stars >= c.stars) || c.id === MASCOTES[myMascot()]?.cor);
-export const unlockedAcc = () => ACESSORIOS.filter(a => getState().rewards.stars >= a.stars);
+/** Um acessório está desbloqueado pelas estrelas ou pela medalha indicada. */
+export const accUnlocked = (a) => (a.medalha ? getState().rewards.medals.includes(a.medalha) : getState().rewards.stars >= a.stars);
+export const unlockedAcc = () => ACESSORIOS.filter(accUnlocked);
 /** Amigos (todas as personagens menos o mascote escolhido), com a medalha necessária para cada um. */
 export function friendsWithThreshold() {
   return AMIGOS.filter(a => a.id !== myMascot()).map((a, i) => ({ ...a, medals: LIMIARES[i] ?? 20 }));
@@ -106,6 +119,6 @@ export function friendsWithThreshold() {
 export const unlockedFriends = () => friendsWithThreshold().filter(a => getState().rewards.medals.length >= a.medals);
 export function nextUnlock() {
   const st = getState().rewards.stars;
-  const all = [...CORES.filter(c => !c.oculta).map(c => ({ ...c, tipo: 'cor' })), ...ACESSORIOS.map(a => ({ ...a, tipo: 'acessório' }))].filter(x => x.stars > st).sort((a, b) => a.stars - b.stars);
+  const all = [...CORES.filter(c => !c.oculta).map(c => ({ ...c, tipo: 'cor' })), ...ACESSORIOS.filter(a => !a.medalha).map(a => ({ ...a, tipo: 'acessório' }))].filter(x => x.stars > st).sort((a, b) => a.stars - b.stars);
   return all[0] || null;
 }

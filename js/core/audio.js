@@ -33,15 +33,15 @@ export function sfx(kind) {
 // (chamadas com { auto: true }) estão desligadas, a menos que o adulto as ligue nas Definições.
 let voice = null;
 const allVoices = () => (typeof window !== 'undefined' && window.speechSynthesis?.getVoices?.()) || [];
-/** Vozes portuguesas instaladas no aparelho (pt-PT primeiro). */
+const isPT = (v) => /^pt[-_]PT$/i.test(v.lang);
+/** Só as vozes de português de Portugal instaladas no aparelho (as outras nunca são usadas). */
 export function listVoices() {
-  const vs = allVoices().filter(v => /^pt/i.test(v.lang));
-  return vs.sort((a, b) => (/pt[-_]PT/i.test(b.lang) - /pt[-_]PT/i.test(a.lang)) || a.name.localeCompare(b.name));
+  return allVoices().filter(isPT).sort((a, b) => a.name.localeCompare(b.name));
 }
 function pickVoice() {
   const pref = getState()?.settings.voiceName;
   const vs = allVoices();
-  voice = (pref && vs.find(v => v.name === pref)) || vs.find(v => /pt[-_]PT/i.test(v.lang)) || vs.find(v => /^pt/i.test(v.lang)) || null;
+  voice = (pref && vs.find(v => v.name === pref && isPT(v))) || vs.find(isPT) || null;
   return voice;
 }
 if (typeof window !== 'undefined' && window.speechSynthesis) {
@@ -52,8 +52,8 @@ export const ttsAvailable = () => typeof window !== 'undefined' && !!window.spee
 export function voiceInfo() {
   pickVoice();
   if (!ttsAvailable()) return { ok: false, msg: 'Este navegador não tem síntese de voz.' };
-  if (!voice) return { ok: false, msg: 'Não foi encontrada uma voz portuguesa. No iPhone: Definições › Acessibilidade › Conteúdo falado › Vozes › Português (Portugal).' };
-  return { ok: /pt[-_]PT/i.test(voice.lang), msg: `Voz: ${voice.name} (${voice.lang})` + (/pt[-_]PT/i.test(voice.lang) ? '' : ' — não é português de Portugal; recomenda-se instalar uma voz pt-PT.') };
+  if (!voice) return { ok: false, msg: 'Não foi encontrada uma voz de português de Portugal. No iPhone: Definições › Acessibilidade › Conteúdo falado › Vozes › Português › Português (Portugal). Sem ela, os botões «Ouvir» ficam em silêncio.' };
+  return { ok: true, msg: `Voz: ${voice.name} (português de Portugal)` };
 }
 /**
  * Lê um texto em voz alta.
@@ -69,8 +69,9 @@ export function speak(text, { rate, pitch, auto = false, voiceName } = {}) {
   try {
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
-    const v = voiceName ? allVoices().find(x => x.name === voiceName) : (voice || pickVoice());
-    if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'pt-PT';
+    const v = voiceName ? allVoices().find(x => x.name === voiceName && isPT(x)) : (voice || pickVoice());
+    if (!v) return false; // só se fala com uma voz de Portugal (nunca com vozes de outros países)
+    u.voice = v; u.lang = v.lang;
     u.rate = rate ?? st?.settings.ttsRate ?? 0.85;
     u.pitch = pitch ?? st?.settings.ttsPitch ?? 1;
     window.speechSynthesis.speak(u);

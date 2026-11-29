@@ -1,7 +1,7 @@
 import { h, svgEl, clear } from '../ui/dom.js';
 import { topBar } from './home.js';
 import { getState, save, today } from '../core/store.js';
-import { CORES, ACESSORIOS, MEDALHAS, friendsWithThreshold, unlockedColors, nextUnlock, MASCOTES } from '../core/rewards.js';
+import { CORES, ACESSORIOS, MEDALHAS, friendsWithThreshold, unlockedColors, nextUnlock, MASCOTES, accUnlocked } from '../core/rewards.js';
 import { titoSVG, friendAvatar, mascotName } from '../ui/mascot.js';
 import { TOPICOS } from '../content/curriculo.js';
 import { status } from '../core/adaptive.js';
@@ -58,9 +58,9 @@ export function conquistasScreen(root) {
   const accRow = h('div', { class: 'acc-row' },
     h('button', { type: 'button', class: 'acc' + (!r.equipped.acc ? ' on' : ''), onclick: () => { r.equipped.acc = null; save(); conquistasScreenRefresh(root); } }, '🚫', h('small', {}, 'Nada')),
     ACESSORIOS.map(a => {
-      const locked = r.stars < a.stars;
-      return h('button', { type: 'button', class: 'acc' + (r.equipped.acc === a.id ? ' on' : ''), disabled: locked || null,
-        onclick: () => { r.equipped.acc = a.id; save(); sfx('star'); conquistasScreenRefresh(root); } }, locked ? '🔒' : a.emoji, h('small', {}, locked ? `${a.stars} ⭐` : a.nome));
+      const locked = !accUnlocked(a);
+      return h('button', { type: 'button', class: 'acc' + (r.equipped.acc === a.id ? ' on' : ''), disabled: locked || null, title: locked && a.comoGanhar ? a.comoGanhar : a.nome,
+        onclick: () => { r.equipped.acc = a.id; save(); sfx('star'); conquistasScreenRefresh(root); } }, locked ? '🔒' : a.emoji, h('small', {}, locked ? (a.medalha ? `🏅 ${MEDALHAS.find(m => m.id === a.medalha)?.nome}` : `${a.stars} ⭐`) : a.nome));
     }));
 
   const amigos = friendsWithThreshold();

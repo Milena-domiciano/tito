@@ -212,19 +212,18 @@ export function vozesPanel() {
     box.append(h('h3', {}, '🎙️ Testar e escolher a voz'),
       h('p', { class: 'muted small' }, 'Ouça cada voz e cada tom e escolha a que prefere. Estas vozes são as do próprio aparelho: funcionam sem Internet e nada é enviado para fora.'));
     if (!vs.length) {
-      box.append(h('p', { class: 'warn' }, 'Não há vozes portuguesas instaladas. No iPhone: Definições › Acessibilidade › Conteúdo falado › Vozes › Português › Português (Portugal): descarregue a «Joana (melhorada)» ou a «Catarina».'));
+      box.append(h('p', { class: 'warn' }, 'Não há vozes de português de Portugal instaladas. (As vozes de outros países não são usadas.) No iPhone: Definições › Acessibilidade › Conteúdo falado › Vozes › Português › Português (Portugal): descarregue a «Joana (melhorada)» ou a «Catarina».'));
       return;
     }
     for (const v of vs) {
-      const pt = /pt[-_]PT/i.test(v.lang);
       box.append(h('div', { class: 'voz-card' + (st.voiceName === v.name ? ' on' : '') },
-        h('b', {}, `${v.name} `), h('small', { class: pt ? 'tag ae' : 'tag ext' }, pt ? 'Português de Portugal' : `${v.lang} — não é de Portugal`),
+        h('b', {}, `${v.name} `), h('small', { class: 'tag ae' }, 'Português de Portugal'),
         h('div', { class: 'row gap wrap' }, TONS.map(t => h('button', { class: 'btn small', type: 'button', onclick: () => speak(FRASE_TESTE, { voiceName: v.name, pitch: t.pitch, rate: t.rate }) }, `▶ ${t.nome}`))),
         h('div', { class: 'row gap wrap' }, TONS.map(t => h('button', { class: 'btn small ' + (st.voiceName === v.name && st.ttsPitch === t.pitch ? 'primary' : 'ghost'), type: 'button', onclick: () => {
           st.voiceName = v.name; st.ttsPitch = t.pitch; st.ttsRate = t.rate; save(true); refreshVoice(); toast(`Voz escolhida: ${v.name} (${t.nome})`); draw();
         } }, `✔ Usar «${t.nome}»`)))));
     }
-    box.append(h('button', { class: 'btn small ghost', type: 'button', onclick: () => { st.voiceName = null; st.ttsPitch = 1; st.ttsRate = 0.85; save(true); refreshVoice(); toast('Voz automática (pt-PT).'); draw(); } }, 'Repor a voz automática'));
+    box.append(h('button', { class: 'btn small ghost', type: 'button', onclick: () => { st.voiceName = null; st.ttsPitch = 1; st.ttsRate = 0.85; save(true); refreshVoice(); toast('Voz automática de Portugal.'); draw(); } }, 'Repor a voz automática'));
   };
   draw();
   // No iPhone e no Chrome a lista de vozes chega um pouco depois

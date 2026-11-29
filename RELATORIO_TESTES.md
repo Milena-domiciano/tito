@@ -142,3 +142,13 @@ Testes novos de perfis e amigos em `adaptive.test.mjs`:
   - Abrir um elemento do Explorar, percorrer uma experiência, jogar a Gota de Água e abrir um ditado deram 0 leituras automáticas.
   - Carregar em «Ouvir» deu 1 leitura em cada caso. ✅
 - **Novidade:** painel «Testar e escolher a voz» em *Definições*. Mostra as vozes portuguesas do aparelho, cada uma com 3 tons (normal, mais aguda e tipo infantil), para ouvir e escolher.
+
+
+## Vozes e acessórios (3.ª atualização da v2)
+
+- **Vozes:** a aplicação só usa vozes de **português de Portugal**. As vozes de outros países (por exemplo, do Brasil) deixam de aparecer no painel de testes e nunca são usadas. Se não houver nenhuma voz pt-PT instalada, os botões «Ouvir» não falam.
+- **Kokoro:** foram feitos testes com o Kokoro, mas não foi adotado. Fica a voz do aparelho.
+- **Acessórios:** há 10 acessórios novos, num total de 18. Foram verificados visualmente nos 5 mascotes.
+  - 8 desbloqueiam-se com estrelas: óculos de sol, flor, laço ao pescoço, gorro, medalha, chapéu de cozinheiro, chapéu de pirata e tiara de estrelas.
+  - 2 desbloqueiam-se com medalhas: a lupa de explorador e os óculos de cientista.
+- **Testes:** 85/85 aprovados.

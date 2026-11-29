@@ -14,6 +14,16 @@ const ACC = {
   bone: '<g><path d="M34 26 Q60 -2 86 26 Z" fill="#3b7dd8"/><path d="M80 24 Q102 22 106 30 L82 30 Z" fill="#2c62ad"/><circle cx="60" cy="10" r="3" fill="#2c62ad"/></g>',
   coroa: '<g><path d="M40 24 L42 4 L52 16 L60 0 L68 16 L78 4 L80 24 Z" fill="#f5c518" stroke="#d49e00" stroke-width="2"/><circle cx="60" cy="16" r="3" fill="#e5487a"/></g>',
   capelo: '<g><path d="M30 14 L60 2 L90 14 L60 26 Z" fill="#2d2d3a"/><rect x="46" y="18" width="28" height="10" fill="#2d2d3a"/><path d="M86 15 L86 32" stroke="#f5c518" stroke-width="2"/><circle cx="86" cy="34" r="3" fill="#f5c518"/></g>',
+  oculos_sol: '<g><rect x="30" y="41" width="28" height="18" rx="8" fill="#23232e"/><rect x="62" y="41" width="28" height="18" rx="8" fill="#23232e"/><path d="M58 49 h4" stroke="#23232e" stroke-width="3"/><path d="M35 46 l8 -2 M67 46 l8 -2" stroke="#fff" stroke-width="2" opacity=".55"/></g>',
+  flor: '<g transform="translate(34 22)">' + [0, 72, 144, 216, 288].map(r => `<circle cx="${(8 * Math.cos(r * Math.PI / 180)).toFixed(1)}" cy="${(8 * Math.sin(r * Math.PI / 180)).toFixed(1)}" r="6" fill="#ff8fb1"/>`).join('') + '<circle r="5" fill="#ffd34d"/></g>',
+  papillon: '<g transform="translate(60 82)"><path d="M0 0 L-14 -8 L-14 8 Z M0 0 L14 -8 L14 8 Z" fill="#3b7dd8"/><circle r="4" fill="#2c62ad"/><circle cx="-8" cy="0" r="1.6" fill="#fff"/><circle cx="8" cy="0" r="1.6" fill="#fff"/></g>',
+  gorro: '<g><path d="M30 30 Q60 -6 90 30 Z" fill="#e05a47"/><path d="M40 16 l6 10 M52 8 l4 14 M68 8 l-4 14 M80 16 l-6 10" stroke="#fff" stroke-width="2" opacity=".5"/><rect x="28" y="24" width="64" height="10" rx="5" fill="#f5f5f5"/><circle cx="60" cy="0" r="7" fill="#f5f5f5"/></g>',
+  medalha: '<g><path d="M50 74 L58 96 M70 74 L62 96" stroke="#3b7dd8" stroke-width="5" stroke-linecap="round"/><circle cx="60" cy="100" r="9" fill="#f5c518" stroke="#d49e00" stroke-width="2"/><path d="M60 95 l1.6 3.4 3.6.4 -2.7 2.4.8 3.6 -3.3-1.9 -3.3 1.9.8-3.6 -2.7-2.4 3.6-.4z" fill="#fff6c2"/></g>',
+  cozinheiro: '<g><rect x="42" y="12" width="36" height="14" rx="2" fill="#fff" stroke="#c9c9d2" stroke-width="1.5"/><path d="M40 14 Q32 -4 48 -2 Q52 -14 64 -7 Q78 -12 80 4 Q88 12 80 14 Z" fill="#fff" stroke="#c9c9d2" stroke-width="1.5"/></g>',
+  pirata: '<g><path d="M24 28 Q60 -16 96 28 Q60 18 24 28 Z" fill="#2d2d3a"/><circle cx="60" cy="13" r="5" fill="#fff"/><path d="M55 20 l10 -4 M55 16 l10 4" stroke="#fff" stroke-width="1.6"/><path d="M26 28 Q60 20 94 28" stroke="#f5c518" stroke-width="2" fill="none"/></g>',
+  tiara: '<g><path d="M36 28 Q60 14 84 28" stroke="#c9a0ff" stroke-width="3.5" fill="none" stroke-linecap="round"/><text x="42" y="24" font-size="11" text-anchor="middle" fill="#f5c518">★</text><text x="60" y="17" font-size="15" text-anchor="middle" fill="#f5c518">★</text><text x="78" y="24" font-size="11" text-anchor="middle" fill="#f5c518">★</text></g>',
+  lupa: '<g><path d="M93 102 L82 116" stroke="#6b4f2a" stroke-width="6" stroke-linecap="round"/><circle cx="100" cy="92" r="12" fill="#cde8ff" fill-opacity=".55" stroke="#6b4f2a" stroke-width="4"/><path d="M94 86 q4 -3 8 0" stroke="#fff" stroke-width="2" fill="none"/></g>',
+  protecao: '<g><rect x="28" y="38" width="64" height="24" rx="12" fill="#9ad0ff" fill-opacity=".45" stroke="#2c62ad" stroke-width="3"/><path d="M60 40 V60" stroke="#2c62ad" stroke-width="2"/><path d="M28 50 H16 M92 50 H104" stroke="#2c62ad" stroke-width="4" stroke-linecap="round"/></g>',
 };
 
 // Corpo de cada mascote (sem olhos). b = cor principal, l = cor clara.
@@ -63,7 +73,7 @@ export function titoSVG({ who, color, acc, mood = 'feliz', size = 120 } = {}) {
   const m = MASCOTES[id];
   const corId = isMine ? (color || st?.rewards.equipped.color || m.cor) : m.cor;
   const cor = CORES.find(c => c.id === corId) || CORES.find(c => c.id === m.cor);
-  const a = isMine ? (acc !== undefined ? acc : st?.rewards.equipped.acc) : null;
+  const a = acc !== undefined ? acc : (isMine ? st?.rewards.equipped.acc : null);
   const festa = mood === 'festa';
   const eyeY = mood === 'pensar' ? 47 : 50;
   const dx = mood === 'pensar' ? 3 : 0;

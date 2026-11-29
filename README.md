@@ -29,7 +29,7 @@ Aplicação educativa para crianças do **2.º ano do ensino básico**, com **Po
 | 🌍 **Explorar o Mundo, Laboratório, «Sabias que…?»** | Ver [ESTUDO_DO_MEIO.md](ESTUDO_DO_MEIO.md). |
 | 🎮 **Jogos** | 20 jogos com objetivo pedagógico: 10 de Estudo do Meio (ver [ESTUDO_DO_MEIO.md](ESTUDO_DO_MEIO.md)) e ainda Caça às sílabas, Detetive das palavras, Corrida das tabuadas (com modo «sem relógio»), Supermercado matemático, Memória de palavras e imagens, Desafio do relógio, Construção de frases, Descoberta de padrões, Labirinto matemático, Missões das histórias. |
 | 🧠 **Rever e Praticar** | Revisão automática dos temas com mais erros ou com revisão espaçada em atraso. Lista de todos os temas com o estado de cada um. |
-| 🏆 **As Minhas Conquistas** | Estrelas, 27 medalhas, missões, temas dominados e gráfico de evolução. Escolha do mascote (Tito, Raposa Rui, Tartaruga Tina, Polvo Olavo, Golfinha Dina), 6 cores e 8 acessórios. Os amigos desbloqueados aparecem nas sessões. |
+| 🏆 **As Minhas Conquistas** | Estrelas, 27 medalhas, missões, temas dominados e gráfico de evolução. Escolha do mascote (Tito, Raposa Rui, Tartaruga Tina, Polvo Olavo, Golfinha Dina), 6 cores e 18 acessórios (16 por estrelas, 2 por medalhas). Os amigos desbloqueados aparecem nas sessões. |
 | 👩‍🏫 **Área dos Pais** (PIN) | Os sete separadores estão descritos na tabela a seguir. |
 
 Separadores da Área dos Pais:
