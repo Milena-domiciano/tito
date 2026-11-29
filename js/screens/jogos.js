@@ -131,7 +131,7 @@ function silabas(root, j) {
     root.append(h('div', { class: 'ex-head game' }, exitBtn(), h('b', {}, `${j.emoji} ${j.nome}`), h('span', {}, `${r + 1}/${words.length}`)),
       h('section', { class: 'ex-card' }, h('p', { class: 'prompt' }, 'Toca nas sílabas pela ordem certa para formar a palavra.'),
         h('div', { class: 'emoji-line huge' }, p.e), h('div', { class: 'row center' }, speakBtn(p.w, '🔊 Ouvir a palavra')), slotsEl, field, fb));
-    if (ttsAvailable()) setTimeout(() => speak(p.w), 300);
+    if (ttsAvailable()) setTimeout(() => speak(p.w, { auto: true }), 300);
   };
   round();
 }
@@ -207,7 +207,7 @@ function memoria(root, j) {
     b.addEventListener('click', () => {
       if (lock || b.classList.contains('open') || b.classList.contains('done')) return;
       b.classList.add('open'); b.setAttribute('aria-label', c.face); sfx('tap'); open.push([b, c]);
-      if (c.kind === 'word' && ttsAvailable()) speak(c.face);
+      if (c.kind === 'word' && ttsAvailable()) speak(c.face, { auto: true });
       if (open.length === 2) {
         moves++; info.textContent = `Jogadas: ${moves}`;
         const [[b1, c1], [b2, c2]] = open;

@@ -112,7 +112,7 @@ const RENDER = {
         : h('div', { class: 'note' }, 'Este dispositivo não tem voz disponível. Pede a um adulto para ler: ',
           h('button', { class: 'btn small', type: 'button', onclick: (ev) => { ev.target.textContent = e.speak; } }, 'mostrar ao adulto')),
       inp);
-    if (has) setTimeout(() => speak(e.speak), 350);
+    if (has) setTimeout(() => speak(e.speak, { auto: true }), 350);
     setTimeout(() => inp.focus(), 60);
     return { el: box, needsCheck: true, getResponse: () => inp.value, reset() { inp.value = ''; }, isEmpty: () => !inp.value.trim(),
       showCorrect() { inp.value = e.answer; inp.classList.add('correct'); }, lock() { inp.disabled = true; } };

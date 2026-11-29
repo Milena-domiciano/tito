@@ -24,7 +24,7 @@ export function defaultState() {
     createdAt: Date.now(),
     profile: { name: '' },
     settings: {
-      sound: true, animations: true, tts: true, ttsRate: 0.85, friends: true,
+      sound: true, animations: true, tts: true, ttsRate: 0.85, ttsPitch: 1, voiceName: null, autoVoz: false, friends: true,
       sessionMin: 15, dailyGoalMin: 15, enabledTopics, bigText: false,
       missionDiscs: { pt: true, mat: true, em: true },
     },

@@ -40,7 +40,7 @@ function experiencia(root, x) {
     body.append(h('div', { class: 'lab-emoji' }, x.emoji), h('h2', { class: 'center' }, x.pergunta), h('div', { class: 'row center' }, speakBtn(x.pergunta, '🔊 Ouvir')),
       titoSays('Os cientistas começam sempre com uma pergunta. Depois fazem uma previsão (hipótese) e só então experimentam!'),
       h('div', { class: 'row center' }, nextBtn('Fazer a minha previsão ➜', 1)));
-    speak(x.pergunta);
+    speak(x.pergunta, { auto: true });
   }
   function p1() {
     const hp = x.hipotese;
@@ -74,7 +74,7 @@ function experiencia(root, x) {
         const it = h('span', { class: 'tank-item ' + (o.res === 0 ? 'float' : 'sink') }, o.emoji);
         tank.querySelector('.tank-items').append(it);
         log.append(h('li', {}, h('b', {}, `${o.emoji} ${o.nome}: ${sim.categorias[o.res]}. `), o.txt));
-        speak(`${o.nome}: ${sim.categorias[o.res]}.`);
+        speak(`${o.nome}: ${sim.categorias[o.res]}.`, { auto: true });
         if (testados === sim.objetos.length) body.append(h('div', { class: 'row center' }, nextBtn('Ver o resultado ➜', 3)));
       } }, h('span', { class: 'em-big' }, o.emoji), h('small', {}, o.nome));
       return b;
@@ -98,7 +98,7 @@ function experiencia(root, x) {
       } else stage.append(h('div', { class: 'em-huge' }, est.emoji));
       txt.textContent = est.txt;
       const chegou = sim.descer ? v <= sim.min : v >= sim.max;
-      if (chegou && !fim) { fim = true; body.append(h('div', { class: 'row center' }, nextBtn('Ver o resultado ➜', 3))); speak(est.txt); }
+      if (chegou && !fim) { fim = true; body.append(h('div', { class: 'row center' }, nextBtn('Ver o resultado ➜', 3))); speak(est.txt, { auto: true }); }
     };
     range.addEventListener('input', () => { v = Number(range.value); draw(); });
     const btn = h('button', { class: 'btn big', type: 'button', onclick: () => {
@@ -114,7 +114,7 @@ function experiencia(root, x) {
     const btn = h('button', { class: 'btn primary big', type: 'button', onclick: () => { k++; sfx('tap'); draw(); } }, sim.botao);
     const draw = () => {
       const p = sim.passos[k];
-      clear(stage).append(h('div', { class: 'em-huge anim-in' }, p.emoji)); txt.textContent = p.txt; speak(p.txt);
+      clear(stage).append(h('div', { class: 'em-huge anim-in' }, p.emoji)); txt.textContent = p.txt; speak(p.txt, { auto: true });
       clear(dots); sim.passos.forEach((_, i) => dots.append(h('span', { class: 'dot' + (i <= k ? ' on' : '') })));
       if (k === sim.passos.length - 1) btn.replaceWith(nextBtn('Ver o resultado ➜', 3));
     };
@@ -157,7 +157,7 @@ function experiencia(root, x) {
   function p4() {
     body.append(h('h2', {}, '💡 Explicação'), h('p', { class: 'lead' }, x.explicacao), speakBtn(x.explicacao, '🔊 Ouvir'),
       h('div', { class: 'row center' }, nextBtn('Desafio final ➜', 5)));
-    speak(x.explicacao);
+    speak(x.explicacao, { auto: true });
   }
   function p5() {
     const c = x.consolidacao;

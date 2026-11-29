@@ -7,7 +7,7 @@ import { weekly, weeklyChart } from './conquistas.js';
 import { createHW, printHW, SEG_POR_EXERCICIO } from './tpc.js';
 import { voiceInfo, speak } from '../core/audio.js';
 import { applySettings, APP_VERSION } from '../core/settings.js';
-import { tpcTab, emTab, testesTab, perfisTab } from './pais-extra.js';
+import { tpcTab, emTab, testesTab, perfisTab, vozesPanel } from './pais-extra.js';
 import { setCustom } from '../gen/index.js';
 
 const UNLOCK_KEY = 'tito-pais-unlocked';
@@ -276,9 +276,9 @@ function definicoes(b) {
       s.profile.name = name.value.trim().slice(0, 30); st.sessionMin = clamp(sess.value, 5, 60); st.dailyGoalMin = clamp(goal.value, 5, 60); save(true); toast('Guardado.');
     } }, 'Guardar')),
     h('section', { class: 'card' }, h('h2', {}, 'Som, voz e animações'),
-      chk('sound', 'Sons'), chk('friends', 'Os amigos do mascote aparecem de vez em quando nas sessões'), chk('animations', 'Animações e confettis'), chk('tts', 'Leitura em voz alta (enunciados, ditados, histórias)'), chk('bigText', 'Letra maior'),
+      chk('sound', 'Sons'), chk('friends', 'Os amigos do mascote aparecem de vez em quando nas sessões'), chk('animations', 'Animações e confettis'), chk('tts', 'Botões «Ouvir» (enunciados, ditados, histórias)'), chk('autoVoz', 'Leitura automática (a voz começa sem carregar em «Ouvir») — desligada por omissão'), chk('bigText', 'Letra maior'),
       h('p', { class: vi.ok ? 'muted' : 'warn' }, vi.msg),
-      h('button', { class: 'btn small', type: 'button', onclick: () => speak('Olá! Eu sou o Tito. Vamos aprender juntos?') }, '🔊 Testar a voz')),
+      vozesPanel()),
     h('section', { class: 'card' }, h('h2', {}, 'PIN'), h('button', { class: 'btn', type: 'button', onclick: () => { setPin(null); sessionStorage.removeItem(UNLOCK_KEY); location.hash = '#/pais'; window.dispatchEvent(new HashChangeEvent('hashchange')); } }, 'Alterar PIN')));
 }
 const num = (v, min, max) => h('input', { class: 'inp small', type: 'number', min, max, value: v });

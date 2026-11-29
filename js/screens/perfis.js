@@ -52,7 +52,7 @@ export function mascoteScreen(root) {
     grid.querySelectorAll('.mascot-opt').forEach(b => b.classList.toggle('on', b.dataset.id === escolhido));
   };
   const grid = h('div', { class: 'mascot-grid' }, Object.values(MASCOTES).map(m => {
-    const b = h('button', { type: 'button', class: 'mascot-opt', 'data-id': m.id, 'aria-label': m.nome, onclick: () => { escolhido = m.id; sfx('tap'); draw(); speak(`Olá! Eu sou ${m.nome}. ${m.desc}`); } },
+    const b = h('button', { type: 'button', class: 'mascot-opt', 'data-id': m.id, 'aria-label': m.nome, onclick: () => { escolhido = m.id; sfx('tap'); draw(); speak(`Olá! Eu sou ${m.nome}. ${m.desc}`, { auto: true }); } },
       svgEl(`<div>${titoSVG({ who: m.id, size: 70, color: m.cor, acc: null })}</div>`), h('small', {}, m.nome));
     return b;
   }));

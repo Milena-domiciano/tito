@@ -29,10 +29,19 @@ export function sfx(kind) {
 }
 
 // ---------- Voz (pt-PT) ----------
+// A voz só toca quando a criança carrega num botão «Ouvir». As leituras automáticas
+// (chamadas com { auto: true }) estão desligadas, a menos que o adulto as ligue nas Definições.
 let voice = null;
+const allVoices = () => (typeof window !== 'undefined' && window.speechSynthesis?.getVoices?.()) || [];
+/** Vozes portuguesas instaladas no aparelho (pt-PT primeiro). */
+export function listVoices() {
+  const vs = allVoices().filter(v => /^pt/i.test(v.lang));
+  return vs.sort((a, b) => (/pt[-_]PT/i.test(b.lang) - /pt[-_]PT/i.test(a.lang)) || a.name.localeCompare(b.name));
+}
 function pickVoice() {
-  const vs = window.speechSynthesis?.getVoices?.() || [];
-  voice = vs.find(v => /pt[-_]PT/i.test(v.lang)) || vs.find(v => /^pt/i.test(v.lang)) || null;
+  const pref = getState()?.settings.voiceName;
+  const vs = allVoices();
+  voice = (pref && vs.find(v => v.name === pref)) || vs.find(v => /pt[-_]PT/i.test(v.lang)) || vs.find(v => /^pt/i.test(v.lang)) || null;
   return voice;
 }
 if (typeof window !== 'undefined' && window.speechSynthesis) {
@@ -46,17 +55,27 @@ export function voiceInfo() {
   if (!voice) return { ok: false, msg: 'Não foi encontrada uma voz portuguesa. No iPhone: Definições › Acessibilidade › Conteúdo falado › Vozes › Português (Portugal).' };
   return { ok: /pt[-_]PT/i.test(voice.lang), msg: `Voz: ${voice.name} (${voice.lang})` + (/pt[-_]PT/i.test(voice.lang) ? '' : ' — não é português de Portugal; recomenda-se instalar uma voz pt-PT.') };
 }
-export function speak(text, { rate } = {}) {
+/**
+ * Lê um texto em voz alta.
+ * @param {string} text
+ * @param {{rate?:number, pitch?:number, auto?:boolean, voiceName?:string}} o
+ *   auto: leitura que não foi pedida com um botão — só toca se «leitura automática» estiver ligada.
+ *   voiceName/pitch: usados no painel de testes de vozes.
+ */
+export function speak(text, { rate, pitch, auto = false, voiceName } = {}) {
   const st = getState();
   if (!ttsAvailable() || (st && !st.settings.tts)) return false;
+  if (auto && !st?.settings.autoVoz) return false;
   try {
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'pt-PT';
-    if (voice || pickVoice()) u.voice = voice;
+    const v = voiceName ? allVoices().find(x => x.name === voiceName) : (voice || pickVoice());
+    if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'pt-PT';
     u.rate = rate ?? st?.settings.ttsRate ?? 0.85;
+    u.pitch = pitch ?? st?.settings.ttsPitch ?? 1;
     window.speechSynthesis.speak(u);
     return true;
   } catch { return false; }
 }
+export const refreshVoice = pickVoice;
 export function haptic() { try { navigator.vibrate?.(15); } catch { /* */ } }

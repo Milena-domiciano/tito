@@ -82,7 +82,7 @@ function corpo(root, j) {
     if (!sel) { clear(fb).append(titoSays('Primeiro escolhe um nome em baixo, depois toca no sítio certo.', { mood: 'pensar', size: 60 })); return; }
     if (spot === sel) {
       colocados.add(sel); sfx('ok'); recordAttempt('em.corpo', true, 'jogo:corpo:' + sel);
-      clear(fb).append(titoSays(`Muito bem! ${ORGAOS[sel].nome}: ${FUNCOES[sel].toLowerCase()}.`, { mood: 'festa', size: 60 })); speak(`${ORGAOS[sel].nome}. ${FUNCOES[sel]}.`);
+      clear(fb).append(titoSays(`Muito bem! ${ORGAOS[sel].nome}: ${FUNCOES[sel].toLowerCase()}.`, { mood: 'festa', size: 60 })); speak(`${ORGAOS[sel].nome}. ${FUNCOES[sel]}.`, { auto: true });
       sel = null; draw();
       if (colocados.size === alvo.length) setTimeout(fase2, 900);
     } else {
@@ -256,7 +256,7 @@ function viagem(root, j) {
       draw(alvo);
       clear(fb).append(titoSays(`Chegaste ${alvo === 'acores' ? 'aos Açores' : alvo === 'algarve' || alvo === 'alentejo' || alvo === 'norte' || alvo === 'centro' ? 'ao ' + REGIOES[alvo].nome : 'a ' + REGIOES[alvo].nome}! ${it ? it.info : ''}`, { mood: 'festa', size: 56 }),
         h('button', { class: 'btn primary big', type: 'button', onclick: () => { k++; clear(fb); if (k >= regs.length) return fim(root, { title: 'Volta a Portugal completa! 🗺️', text: `Encontraste <b>${certos} de ${regs.length}</b> regiões à primeira.`, stars: 3 + certos, again: () => viagem(clear(root), j), gameId: j.id }); draw(); } }, 'Próxima viagem ➜'));
-      if (it) speak(it.info);
+      if (it) speak(it.info, { auto: true });
     } else {
       sfx('retry'); tent++;
       const dicas = { norte: 'fica lá em cima, no norte de Portugal continental.', centro: 'fica no meio de Portugal continental.', lisboa: 'fica no litoral, junto ao rio Tejo.', alentejo: 'é a região grande no sul, por cima do Algarve.', algarve: 'é a região mais a sul do continente.', acores: 'são as ilhas mais longe, a oeste, no meio do oceano.', madeira: 'são as ilhas a sudoeste, mais perto de África.' };
@@ -327,7 +327,7 @@ function gota(root, j) {
     sfx('ok'); if (!tent) certos++; recordAttempt('em.natureza', !tent, 'jogo:gota:' + c.fase); tent = 0;
     const to = LUGAR[c.para];
     drop.style.left = to.x + '%'; drop.style.top = (to.y - 10) + '%';
-    clear(fb).append(titoSays(`${c.emoji} <b>${c.fase}!</b> ${c.txt}`, { mood: 'festa', size: 56 })); speak(`${c.fase}. ${c.txt}`);
+    clear(fb).append(titoSays(`${c.emoji} <b>${c.fase}!</b> ${c.txt}`, { mood: 'festa', size: 56 })); speak(`${c.fase}. ${c.txt}`, { auto: true });
     k++;
     setTimeout(() => { if (k >= CICLO.length) fim(root, { title: 'A gota voltou ao mar! 💧', text: `Acompanhaste o ciclo da água e acertaste <b>${certos} de ${CICLO.length}</b> fases à primeira: evaporação → condensação → precipitação → a água volta ao mar.`, stars: 3 + certos, again: () => gota(clear(root), j), gameId: j.id }); else draw(); }, 1400);
   }

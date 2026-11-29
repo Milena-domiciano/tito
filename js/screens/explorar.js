@@ -62,7 +62,7 @@ function cena(root, id) {
     const novo = !ex.includes(it.id);
     if (novo) { ex.push(it.id); addStars(1); }
     save(); draw();
-    speak(`${it.nome}. ${it.info}`);
+    speak(`${it.nome}. ${it.info}`, { auto: true });
     const rng = makeRng(it.id.length * 97 + it.nome.length);
     const d = it.desafio;
     const order = shuffle(rng, d.opcoes.map((_, i) => i));

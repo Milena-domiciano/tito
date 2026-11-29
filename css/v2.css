@@ -100,3 +100,5 @@
 .ex-head.game b { flex: 1; min-width: 0; font-size: .95em; line-height: 1.15; }
 .ex-head .pill { white-space: nowrap; font-size: .85em; }
 .scene-bg svg.vis, .scene-bg .vis.corpo, .scene-bg .vis.ptmap { width: 100%; height: 100%; max-height: none; max-width: none; }
+.voz-card { border: 2px solid #e3e7f2; border-radius: 14px; padding: 10px; margin: 8px 0; display: flex; flex-direction: column; gap: 6px; }
+.voz-card.on { border-color: var(--brand); background: #eef4ff; }

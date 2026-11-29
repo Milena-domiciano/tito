@@ -132,3 +132,13 @@ Testes novos de perfis e amigos em `adaptive.test.mjs`:
 - A v2 passou a mostrar a barra também quando a atualização já está à espera, e procura atualizações quando volta a ficar visível. Testado com uma atualização simulada: ✅
 
 **Continua sem teste:** o Safari num iPhone real.
+
+
+## Correção da voz (2.ª atualização da v2)
+
+- **Problema:** algumas leituras em voz alta começavam sozinhas, sem carregar em «Ouvir». Acontecia em Explorar o Mundo, no laboratório, nos jogos de Estudo do Meio, no ditado, na memória, na caça às sílabas e na escolha do mascote.
+- **Correção:** a voz só toca quando se carrega num botão «Ouvir». Quem preferir pode ligar a leitura automática em *Área dos Pais › Definições*; vem desligada.
+- **Teste:** contei as chamadas à voz no browser.
+  - Abrir um elemento do Explorar, percorrer uma experiência, jogar a Gota de Água e abrir um ditado deram 0 leituras automáticas.
+  - Carregar em «Ouvir» deu 1 leitura em cada caso. ✅
+- **Novidade:** painel «Testar e escolher a voz» em *Definições*. Mostra as vozes portuguesas do aparelho, cada uma com 3 tons (normal, mais aguda e tipo infantil), para ouvir e escolher.
