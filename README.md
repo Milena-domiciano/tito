@@ -1,6 +1,8 @@
-# Aprender com o Tito 🦉
+# Aventura do Saber 🌟
 
-Aplicação educativa para uma criança do **2.º ano do ensino básico** (Português e Matemática), alinhada com as Aprendizagens Essenciais da DGE. É uma *Progressive Web App*:
+*(antes «Aprender com o Tito»)*
+
+Aplicação educativa para crianças do **2.º ano do ensino básico**, com **Português, Matemática e Estudo do Meio**, alinhada com as Aprendizagens Essenciais da DGE. Funciona com **vários perfis** de criança no mesmo aparelho. É uma *Progressive Web App*:
 - instala-se no iPhone, no iPad ou no computador;
 - funciona sem Internet;
 - guarda tudo apenas no dispositivo;
@@ -9,7 +11,9 @@ Aplicação educativa para uma criança do **2.º ano do ensino básico** (Portu
 | Documento | Conteúdo |
 |---|---|
 | [INSTALACAO.md](INSTALACAO.md) | Publicar gratuitamente, instalar no iPhone, usar no computador, atualizar, cópias de segurança |
-| [CURRICULO.md](CURRICULO.md) | Referências às Aprendizagens Essenciais e justificação dos conteúdos extra |
+| [ESTUDO_DO_MEIO.md](ESTUDO_DO_MEIO.md) | **Versão 2:** Estudo do Meio, perfis e mascotes. Funcionalidades, matriz AE, exercícios por tema, limitações |
+| [CURRICULO.md](CURRICULO.md) | Referências às Aprendizagens Essenciais de Português e Matemática e justificação dos conteúdos extra |
+| [docs/ESPEC_ESTUDO_DO_MEIO.md](docs/ESPEC_ESTUDO_DO_MEIO.md) | Guia para escrever novos exercícios de Estudo do Meio (formato e regras) |
 | [RELATORIO_TESTES.md](RELATORIO_TESTES.md) | Testes realizados e resultados |
 | Este ficheiro | Documentação técnica, arquitetura, dados, como acrescentar conteúdos, limitações |
 
@@ -20,11 +24,12 @@ Aplicação educativa para uma criança do **2.º ano do ensino básico** (Portu
 | Área | O que faz |
 |---|---|
 | 🚀 **Missão do Dia** | Sessão de 15 minutos (configurável) com cinco etapas: aquecimento de cálculo mental, Português, Matemática, revisão de um tema difícil e mini-jogo, seguidas de um resumo do dia. É escolhida pelo motor adaptativo. No fim sugere uma pausa. Não há «séries» nem penalizações. |
-| 📚 **Aprender** | 49 temas (22 de Português, 27 de Matemática) organizados por disciplina e domínio. Cada um tem uma explicação simples com o Tito, exemplos ilustrados (SVG), leitura em voz alta e 5 exercícios de consolidação. |
+| 📚 **Aprender** | 59 temas (22 de Português, 27 de Matemática, 10 de Estudo do Meio) organizados por disciplina e domínio. Cada um tem uma explicação simples com o Tito, exemplos ilustrados (SVG), leitura em voz alta e 5 exercícios de consolidação. |
 | ✏️ **Trabalhos de Casa** | Fichas interativas criadas pelo adulto: disciplina, matérias, número de exercícios ou duração, dificuldade, escrita livre opcional. Há também um **TPC diário** automático (Português e Matemática) e **impressão com soluções**. |
-| 🎮 **Jogos** | 10 jogos com objetivo pedagógico: Caça às sílabas, Detetive das palavras, Corrida das tabuadas (com modo «sem relógio»), Supermercado matemático, Memória de palavras e imagens, Desafio do relógio, Construção de frases, Descoberta de padrões, Labirinto matemático, Missões das histórias. |
+| 🌍 **Explorar o Mundo, Laboratório, «Sabias que…?»** | Ver [ESTUDO_DO_MEIO.md](ESTUDO_DO_MEIO.md). |
+| 🎮 **Jogos** | 20 jogos com objetivo pedagógico: 10 de Estudo do Meio (ver [ESTUDO_DO_MEIO.md](ESTUDO_DO_MEIO.md)) e ainda Caça às sílabas, Detetive das palavras, Corrida das tabuadas (com modo «sem relógio»), Supermercado matemático, Memória de palavras e imagens, Desafio do relógio, Construção de frases, Descoberta de padrões, Labirinto matemático, Missões das histórias. |
 | 🧠 **Rever e Praticar** | Revisão automática dos temas com mais erros ou com revisão espaçada em atraso. Lista de todos os temas com o estado de cada um. |
-| 🏆 **As Minhas Conquistas** | Estrelas, 22 medalhas, missões, temas dominados e gráfico de evolução. Personalização do Tito com 6 cores e 8 acessórios. 6 «amigos do Tito» desbloqueáveis. |
+| 🏆 **As Minhas Conquistas** | Estrelas, 27 medalhas, missões, temas dominados e gráfico de evolução. Escolha do mascote (Tito, Raposa Rui, Tartaruga Tina, Polvo Olavo, Golfinha Dina), 6 cores e 8 acessórios. Os amigos desbloqueados aparecem nas sessões. |
 | 👩‍🏫 **Área dos Pais** (PIN) | Os sete separadores estão descritos na tabela a seguir. |
 
 Separadores da Área dos Pais:
@@ -67,6 +72,19 @@ O número de tentativas depende do tipo de pergunta. Nas perguntas de duas opç�
 **Tudo o que se arrasta tem alternativa por toques** (tocar para escolher, tocar para colocar), e o relógio tem botões + e −.
 
 ---
+
+## 1-A. Perfis (versão 2)
+
+**Armazenamento:**
+- `tito-perfis-v1` guarda o índice: perfis, perfil ativo e PIN.
+- `tito-p-<id>` guarda o estado de cada criança.
+
+**Migração da versão 1:**
+- O formato antigo (`tito-aprender-v1`) é convertido automaticamente no primeiro perfil.
+- O PIN passa para o índice.
+- Os dados antigos ficam guardados como cópia.
+
+**Cópia de segurança:** usa o formato 2 e inclui todas as crianças. As cópias da versão 1 continuam a poder ser importadas e substituem apenas o perfil ativo.
 
 ## 2. Arquitetura
 

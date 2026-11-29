@@ -12,6 +12,8 @@ import { greedyCoins } from '../gen/matematica.js';
 import { PALAVRAS } from '../content/palavras.js';
 import { TEXTOS } from '../content/textos.js';
 import { speakBtn } from '../ui/renderers.js';
+import { JOGOS_EM, playEmGame } from './em-jogos.js';
+import { DISCIPLINAS } from '../content/curriculo.js';
 
 export const JOGOS = [
   { id: 'silabas', nome: 'Caça às sílabas', emoji: '👏', obj: 'Consciência silábica: reconstruir palavras sílaba a sílaba.', disc: 'pt' },
@@ -26,9 +28,13 @@ export const JOGOS = [
   { id: 'historias', nome: 'Missões das histórias', emoji: '📖', obj: 'Ler e interpretar histórias: personagens, ordem dos acontecimentos e inferências.', disc: 'pt' },
 ];
 
-export function jogosScreen(root) {
+export function jogosScreen(root, disc) {
+  const todos = [...JOGOS, ...JOGOS_EM];
+  const lista = disc ? todos.filter(j => j.disc === disc) : todos;
   root.append(topBar('🎮 Jogos'), titoSays('Aprender também é brincar! Cada jogo treina uma coisa importante.'),
-    h('div', { class: 'games-grid' }, JOGOS.map(j => h('a', { class: 'game-card ' + j.disc, href: `#/jogo/${j.id}` },
+    h('nav', { class: 'tabs' }, h('a', { class: 'tab' + (!disc ? ' on' : ''), href: '#/jogos' }, 'Todos'),
+      Object.entries(DISCIPLINAS).map(([k, d]) => h('a', { class: 'tab' + (disc === k ? ' on' : ''), href: `#/jogos/${k}` }, `${d.emoji} ${d.nome}`))),
+    h('div', { class: 'games-grid' }, lista.map(j => h('a', { class: 'game-card ' + j.disc, href: `#/jogo/${j.id}` },
       h('span', { class: 'g-emoji' }, j.emoji), h('b', {}, j.nome), h('small', {}, j.obj)))));
 }
 
@@ -50,6 +56,8 @@ function endScreen(root, { title, text, stars, again }) {
 }
 
 export function jogoScreen(root, id) {
+  const em = JOGOS_EM.find(x => x.id === id);
+  if (em) return playEmGame(root, em);
   const j = JOGOS.find(x => x.id === id);
   if (!j) return backToGames();
   played(id);
@@ -253,6 +261,7 @@ export function makeMaze(rng, level) {
   }
   return { N, T, cells, path };
 }
+const mzLabel = (t) => { const m = t.match(/^(\d+) (.) (\d+)$/); return m && t.length > 6 ? h('span', { class: 'op' }, m[1], h('br'), `${m[2]} ${m[3]}`) : t; };
 function labirinto(root, j) {
   const lvl = levelOf('mat.op.calc');
   const rng = makeRng(Date.now());
@@ -269,7 +278,7 @@ function labirinto(root, j) {
       const here = c.x === cur[0] && c.y === cur[1];
       const b = h('button', { type: 'button', class: 'mz' + (visited.has(k) ? ' visited' : '') + (here ? ' here' : '') + (adj && !visited.has(k) ? ' adj' : '') + (c.end ? ' end' : ''),
         disabled: !adj || visited.has(k) || null, 'aria-label': c.start ? 'Início' : c.t, onclick: () => step(c) },
-        here ? '🦉' : c.start ? '🏁' : c.t, c.end && !here ? h('small', {}, '🏆') : null);
+        here ? svgEl(`<span class="mz-av">${titoSVG({ size: 34 })}</span>`) : c.start ? '🏁' : mzLabel(c.t), c.end && !here ? h('small', {}, '🏆') : null);
       grid.append(b);
     }
   };
@@ -285,7 +294,7 @@ function labirinto(root, j) {
     draw();
   };
   root.append(h('div', { class: 'ex-head game' }, exitBtn(), h('b', {}, `${j.emoji} ${j.nome}`), h('span', { class: 'pill' }, `Número mágico: ${m.T}`)),
-    h('section', { class: 'ex-card' }, h('p', { class: 'prompt' }, `Leva o Tito até ao 🏆. Só podes andar para casas ao lado cuja conta dá ${m.T}.`), grid, fb));
+    h('section', { class: 'ex-card' }, h('p', { class: 'prompt' }, `Leva o teu companheiro até ao 🏆. Só podes andar para casas ao lado cuja conta dá ${m.T}.`), grid, fb));
   draw();
 }
 

@@ -13,19 +13,20 @@ import { esc } from '../ui/dom.js';
 export const SEG_POR_EXERCICIO = 45; // estimativa média para calcular a duração
 
 /** Cria uma ficha (exercícios gerados no momento, para que a versão impressa coincida). */
-export function createHW({ title, topics, count, level = 'auto', daily = false, includeWriting = false }) {
+export function createHW({ title, topics, count, level = 'auto', daily = false, includeWriting = false, mode = 'aprendizagem', opts = {}, disc = null }) {
   const items = [];
   const used = new Set();
   for (let i = 0; i < count; i++) {
     const topic = topics[i % topics.length];
     const lvl = level === 'auto' ? levelOf(topic) : Number(level);
     const avoid = new Set([...recentKeys(topic), ...used]);
-    const e = generate(topic, lvl, { avoid });
+    const e = generate(topic, lvl, { avoid, opts: topic.startsWith('em.') ? opts : undefined });
+    if (used.has(e.key)) continue; // não repetir perguntas na mesma ficha
     used.add(e.key);
     items.push(e);
   }
   if (includeWriting) items.push(generate('pt.escrita', 1));
-  const hw = { id: 'hw' + Date.now(), created: Date.now(), title, topics, count: items.length, level, daily, items, done: false, results: null, score: null, date: today() };
+  const hw = { id: 'hw' + Date.now(), created: Date.now(), title, topics, count: items.length, level, daily, mode, disc, items, done: false, results: null, score: null, date: today() };
   getState().hw.unshift(hw);
   if (getState().hw.length > 60) getState().hw.length = 60;
   save(true);
@@ -54,7 +55,7 @@ export function tpcScreen(root) {
 }
 function hwCard(hw) {
   return h('a', { class: 'topic-card', href: hw.done ? '#/tpc' : `#/tpc/${hw.id}` },
-    h('span', { class: 'tc-emoji' }, hw.done ? '✅' : hw.daily ? '📅' : '📄'),
+    h('span', { class: 'tc-emoji' }, hw.done ? '✅' : hw.mode === 'avaliacao' ? '📝' : hw.daily ? '📅' : '📄'),
     h('span', { class: 'tc-body' }, h('b', {}, hw.title), h('small', {}, `${hw.count} exercícios · ~${Math.ceil(hw.count * SEG_POR_EXERCICIO / 60)} min${hw.done ? ` · ${hw.score}% à primeira` : ''}`)),
     h('span', { class: 'tc-go' }, hw.done ? '' : '➜'));
 }
@@ -63,19 +64,20 @@ export function tpcPlay(root, id) {
   const hw = getState().hw.find(x => x.id === id);
   if (!hw) { location.hash = '#/tpc'; return; }
   runSession(root, {
-    title: '✏️ ' + hw.title,
+    title: (hw.mode === 'avaliacao' ? '📝 ' : '✏️ ') + hw.title,
+    mode: hw.mode || 'aprendizagem',
     slots: hw.items.map(e => ({ topic: e.topic, exercise: JSON.parse(JSON.stringify(e)) })),
     onFinish: (sum) => {
       const graded = sum.results.filter(r => r.ok !== null);
       hw.done = true; hw.doneAt = Date.now();
-      hw.results = sum.results.map(r => ({ topic: r.topic, prompt: r.prompt, ok: r.ok, attempts: r.attempts }));
+      hw.results = sum.results.map(r => ({ topic: r.topic, prompt: r.prompt, ok: r.ok, attempts: r.attempts, sub: r.sub }));
       hw.score = graded.length ? Math.round(graded.filter(r => r.ok).length / graded.length * 100) : null;
       hw.secs = sum.secs;
       save(true);
       location.hash = '#/tpc';
     },
     onExit: () => { location.hash = '#/tpc'; },
-    finishTitle: 'TPC terminado! 🎉',
+    finishTitle: hw.mode === 'avaliacao' ? 'Ficha de avaliação terminada! 🎉' : 'TPC terminado! 🎉',
   });
 }
 
@@ -99,15 +101,20 @@ function printableExercise(e, n) {
   const pr = e.type === 'split' ? 'Divide a palavra em sílabas.' : e.type === 'tap' ? e.prompt.replace(/^Toca em/, 'Sublinha').replace(/Toca na/, 'Sublinha a') : e.type === 'clockset' ? e.prompt.replace('Acerta o relógio', 'Desenha os ponteiros') : e.type === 'coins' ? e.prompt.replace('Junta moedas', 'Escreve que moedas usarias') : e.prompt;
   return `<div class="p-ex"><p class="p-q"><b>${n}.</b> ${esc(pr)}</p>${passage}${e.visual && e.type !== 'clockset' ? `<div class="p-vis">${visualHTML(e.visual)}</div>` : ''}${body}</div>`;
 }
-export function printHW(hw, { solutions = true } = {}) {
+/** Imprime a ficha (sem soluções) ou só as soluções — documentos separados. */
+export function printHW(hw, { solutions = false, only = 'ficha' } = {}) {
+  if (only === 'solucoes') return printDoc(`<div class="print-sheet"><header class="p-head"><h1>Soluções — ${esc(hw.title)}</h1><p>Documento para o adulto.</p></header>
+    <ol class="p-sol-list">${hw.items.map((e) => `<li><p><b>${esc(e.prompt)}</b></p><p>✔ ${esc(answerText(e))}</p>${e.explain ? `<p class="p-expl">${esc(String(e.explain).replace(/<[^>]+>/g, ''))}</p>` : ''}</li>`).join('')}</ol></div>`);
   const seen = new Set();
   const items = hw.items.map((e) => { if (e.passage && seen.has(e.passage.id)) return { ...e, passage: null }; if (e.passage) seen.add(e.passage.id); return e; });
   const sol = hw.items.map((e, i) => `<li><b>${i + 1}.</b> ${esc(answerText(e))}</li>`).join('');
-  const html = `<div class="print-sheet">
-    <header class="p-head"><h1>${esc(hw.title)}</h1><p>Nome: ______________________ Data: ____/____/______</p></header>
+  printDoc(`<div class="print-sheet">
+    <header class="p-head"><h1>${esc(hw.title)}</h1><p>Nome: ______________________ Data: ____/____/______</p>${hw.mode === 'avaliacao' ? '<p><b>Ficha de avaliação</b></p>' : ''}</header>
     ${items.map((e, i) => printableExercise(e, i + 1)).join('')}
     ${solutions ? `<section class="p-sol"><h2>Soluções (para o adulto)</h2><ol class="p-sol-list">${sol}</ol></section>` : ''}
-  </div>`;
+  </div>`);
+}
+function printDoc(html) {
   const div = document.createElement('div');
   div.id = 'print-area'; div.innerHTML = html;
   document.body.append(div);

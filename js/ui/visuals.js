@@ -1,6 +1,7 @@
 // Ilustrações em SVG gerado (funcionam offline, nítidas em qualquer ecrã).
 import { esc } from './dom.js';
 import { moneyLabel, MESES } from '../gen/util.js';
+import { corpoSVG, ptmapSVG } from './em-visuals.js';
 
 const svg = (vb, body, cls = '', label = '') =>
   `<svg viewBox="${vb}" class="vis ${cls}" role="img" ${label ? `aria-label="${esc(label)}"` : 'aria-hidden="true"'} preserveAspectRatio="xMidYMid meet">${body}</svg>`;
@@ -210,7 +211,7 @@ function shop({ items }) {
   return `<div class="shop">${items.map(i => `<div class="shop-item"><span class="em">${i.emoji}</span><span>${esc(i.nome)}</span><b>${(i.preco / 100).toFixed(2).replace('.', ',')} €</b></div>`).join('')}</div>`;
 }
 
-const R = { base10: v => base10(v.n), base10pair, coins, clock: v => clockSVG(v.h, v.m), shape, solid, robot, groups, array, pairs, fraction, fractionpair, grid, ruler, numberline, calendar, pictogram, table, bars, shop,
+const R = { corpo: v => corpoSVG(v), ptmap: v => ptmapSVG(v), base10: v => base10(v.n), base10pair, coins, clock: v => clockSVG(v.h, v.m), shape, solid, robot, groups, array, pairs, fraction, fractionpair, grid, ruler, numberline, calendar, pictogram, table, bars, shop,
   emoji: v => `<div class="emoji-line">${esc(v.text)}</div>` };
 
 /** Devolve HTML para um descritor visual. */

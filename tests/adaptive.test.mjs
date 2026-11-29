@@ -104,3 +104,47 @@ test('medalhas e desbloqueios', () => {
   assert.ok(rw.unlockedColors().some(c => c.id === 'verde'));
   assert.ok(rw.unlockedAcc().some(a => a.id === 'oculos'));
 });
+
+test('perfis: migração do formato antigo, criação, troca e cópia de todas as crianças', () => {
+  mem.clear();
+  mem.set('tito-aprender-v1', JSON.stringify({ profile: { name: 'Ana' }, settings: { pinHash: 'h', pinSalt: 's', sessionMin: 20 }, topics: { 'pt.alfa': { n: 4, ok: 3, level: 2 } }, days: {}, history: [], rewards: { stars: 54, medals: [] }, hw: [], reviews: [] }));
+  store.load();
+  assert.equal(store.profiles().length, 1);
+  assert.equal(store.activeProfile().name, 'Ana');
+  assert.equal(store.getState().rewards.stars, 54);
+  assert.equal(store.getState().rewards.mascot, 'tito', 'quem já usava fica com o Tito');
+  assert.deepEqual(store.getPin(), { hash: 'h', salt: 's' }, 'o PIN passa para o índice');
+  assert.equal(store.getState().settings.enabledTopics['em.corpo'], true, 'Estudo do Meio ativo por omissão');
+  assert.ok(mem.has('tito-aprender-v1'), 'os dados antigos ficam guardados como cópia');
+  const anaId = store.activeProfile().id;
+  store.createProfile('Pedro', 'rui');
+  assert.equal(store.getState().rewards.stars, 0);
+  assert.equal(store.getState().settings.sessionMin, 15);
+  store.getState().rewards.stars = 7; store.save(true);
+  store.switchProfile(anaId);
+  assert.equal(store.getState().rewards.stars, 54, 'o progresso das crianças não se mistura');
+  const json = store.exportJSON();
+  assert.equal(JSON.parse(json).formato, 2);
+  assert.equal(Object.keys(JSON.parse(json).perfis).length, 2);
+  store.importJSON(json);
+  assert.equal(store.profiles().map(p => p.name).join(','), 'Ana,Pedro');
+  const pedro = store.profiles().find(p => p.name === 'Pedro');
+  store.switchProfile(pedro.id);
+  assert.equal(store.getState().rewards.stars, 7);
+  assert.equal(store.getState().rewards.mascot, 'rui');
+  store.deleteProfile(pedro.id);
+  assert.equal(store.profiles().length, 1);
+  assert.throws(() => store.deleteProfile(anaId), /pelo menos um perfil/);
+});
+
+test('amigos: o mascote escolhido não aparece como amigo; desbloqueio por medalhas', () => {
+  store._setState(null);
+  store.getState().rewards.mascot = 'rui';
+  const amigos = rw.friendsWithThreshold();
+  assert.ok(!amigos.some(a => a.id === 'rui'));
+  assert.ok(amigos.some(a => a.id === 'tito'));
+  assert.equal(rw.unlockedFriends().length, 0);
+  store.getState().rewards.medals = ['a', 'b', 'c'];
+  assert.equal(rw.unlockedFriends().length, 2);
+  assert.ok(rw.unlockedColors().some(c => c.id === 'laranja'), 'a cor própria do mascote está sempre disponível');
+});

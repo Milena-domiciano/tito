@@ -1,12 +1,13 @@
 // Área do Encarregado de Educação (protegida por PIN).
 import { h, clear, svgEl, toast, confirmBox, modal, downloadFile, esc } from '../ui/dom.js';
-import { getState, save, today, exportJSON, importJSON, resetAll, dayStats } from '../core/store.js';
+import { getState, save, today, exportJSON, importJSON, resetAll, dayStats, getPin, setPin, profiles, activeProfile, switchProfile, deleteProfile } from '../core/store.js';
 import { TOPICOS, TOPICO, DISCIPLINAS, temasDe } from '../content/curriculo.js';
 import { status, mastery, recommendations, isEnabled } from '../core/adaptive.js';
 import { weekly, weeklyChart } from './conquistas.js';
 import { createHW, printHW, SEG_POR_EXERCICIO } from './tpc.js';
 import { voiceInfo, speak } from '../core/audio.js';
-import { applySettings, APP_VERSION } from '../main.js';
+import { applySettings, APP_VERSION } from '../core/settings.js';
+import { tpcTab, emTab, testesTab, perfisTab } from './pais-extra.js';
 import { setCustom } from '../gen/index.js';
 
 const UNLOCK_KEY = 'tito-pais-unlocked';
@@ -23,7 +24,7 @@ async function hashPin(pin, salt) {
 const isUnlocked = () => Number(sessionStorage.getItem(UNLOCK_KEY) || 0) > Date.now();
 const touchUnlock = () => sessionStorage.setItem(UNLOCK_KEY, String(Date.now() + UNLOCK_MS));
 
-const TABS = [['resumo', '📊 Resumo'], ['materias', '📚 Matérias'], ['tpc', '✏️ TPC e fichas'], ['correcoes', '📝 Correções'], ['conteudos', '➕ Conteúdos'], ['definicoes', '⚙️ Definições'], ['dados', '💾 Dados']];
+const TABS = [['resumo', '📊 Resumo'], ['em', '🌍 Estudo do Meio'], ['materias', '📚 Matérias'], ['tpc', '✏️ TPC e fichas'], ['testes', '📅 Testes'], ['correcoes', '📝 Correções'], ['conteudos', '➕ Conteúdos'], ['perfis', '👥 Crianças'], ['definicoes', '⚙️ Definições'], ['dados', '💾 Dados']];
 
 export function paisScreen(root, tab = 'resumo') {
   if (!isUnlocked()) return pinGate(root, () => paisScreen(clear(root), tab));
@@ -34,13 +35,14 @@ export function paisScreen(root, tab = 'resumo') {
     h('nav', { class: 'tabs', role: 'tablist' }, TABS.map(([id, l]) => h('a', { class: 'tab' + (id === tab ? ' on' : ''), href: `#/pais/${id}`, role: 'tab', 'aria-selected': String(id === tab) }, l))));
   const body = h('div', { class: 'parent-body' });
   root.append(body);
-  ({ resumo, materias, tpc, correcoes, conteudos, definicoes, dados }[tab] || resumo)(body);
+  if (profiles().length > 1) body.append(h('p', { class: 'pill' }, `A ver os dados de: ${activeProfile().name || 'criança'} `, h('a', { href: '#/pais/perfis' }, '(trocar)')));
+  ({ resumo, em: emTab, materias, tpc: tpcTab, testes: testesTab, correcoes, conteudos, perfis: perfisTab, definicoes, dados }[tab] || resumo)(body);
 }
 
 // ---------- PIN ----------
 function pinGate(root, onOk) {
   const s = getState();
-  const creating = !s.settings.pinHash;
+  const creating = !getPin();
   let first = null;
   const msg = h('p', { class: 'lead center' }, creating ? 'Crie um PIN de 4 algarismos para proteger esta área.' : 'Introduza o PIN do adulto.');
   const dots = h('div', { class: 'pin-dots' });
@@ -53,11 +55,11 @@ function pinGate(root, onOk) {
     if (creating) {
       if (!first) { first = val; val = ''; msg.textContent = 'Confirme o PIN.'; draw(); return; }
       if (first !== val) { first = null; val = ''; msg.textContent = 'Os PIN não coincidem. Tente de novo.'; draw(); return; }
-      s.settings.pinSalt = Math.random().toString(36).slice(2);
-      s.settings.pinHash = await hashPin(val, s.settings.pinSalt);
+      const salt = Math.random().toString(36).slice(2);
+      setPin({ salt, hash: await hashPin(val, salt) });
       save(true); touchUnlock(); toast('PIN criado.'); onOk();
     } else {
-      if (await hashPin(val, s.settings.pinSalt) === s.settings.pinHash) { touchUnlock(); onOk(); }
+      if (await hashPin(val, getPin().salt) === getPin().hash) { touchUnlock(); onOk(); }
       else { val = ''; msg.textContent = 'PIN incorreto. Tente de novo.'; dots.classList.add('shake'); setTimeout(() => dots.classList.remove('shake'), 400); draw(); }
     }
   };
@@ -73,20 +75,20 @@ function forgotPin(onOk) {
   let m;
   m = modal(h('div', {}, h('h2', {}, 'Recuperar acesso'), h('p', {}, `Para confirmar que é um adulto, calcule ${a} × ${b}. Depois poderá definir um novo PIN (os dados mantêm-se).`), inp,
     h('div', { class: 'row end' }, h('button', { class: 'btn primary', type: 'button', onclick: () => {
-      if (Number(inp.value) === a * b) { getState().settings.pinHash = null; save(true); m.close(); location.hash = '#/pais'; window.dispatchEvent(new HashChangeEvent('hashchange')); }
+      if (Number(inp.value) === a * b) { setPin(null); m.close(); location.hash = '#/pais'; window.dispatchEvent(new HashChangeEvent('hashchange')); }
       else toast('Resultado incorreto.');
     } }, 'Confirmar'))));
 }
 
 // ---------- Resumo ----------
 function rangeStats(days) {
-  const s = getState(); const out = { secs: 0, n: 0, ok: 0, pt: { n: 0, ok: 0 }, mat: { n: 0, ok: 0 }, dias: 0, missions: 0 };
+  const s = getState(); const out = { secs: 0, n: 0, ok: 0, pt: { n: 0, ok: 0 }, mat: { n: 0, ok: 0 }, em: { n: 0, ok: 0 }, dias: 0, missions: 0 };
   for (let k = 0; k < days; k++) {
     const d = new Date(); d.setDate(d.getDate() - k);
     const st = s.days[today(d)];
     if (!st) continue;
     out.secs += st.secs; out.n += st.n; out.ok += st.ok; out.missions += st.missions || 0; if (st.n) out.dias++;
-    for (const disc of ['pt', 'mat']) { out[disc].n += st[disc].n; out[disc].ok += st[disc].ok; }
+    for (const disc of ['pt', 'mat', 'em']) { if (st[disc]) { out[disc].n += st[disc].n; out[disc].ok += st[disc].ok; } }
   }
   return out;
 }
@@ -105,6 +107,7 @@ function resumo(b) {
           row('Acertos à 1.ª tentativa', pct(hoje.ok, hoje.n), pct(sem.ok, sem.n), pct(mes.ok, mes.n)),
           row('Português (acertos)', pct(hoje.pt.ok, hoje.pt.n), pct(sem.pt.ok, sem.pt.n), pct(mes.pt.ok, mes.pt.n)),
           row('Matemática (acertos)', pct(hoje.mat.ok, hoje.mat.n), pct(sem.mat.ok, sem.mat.n), pct(mes.mat.ok, mes.mat.n)),
+          row('Estudo do Meio (acertos)', pct(hoje.em.ok, hoje.em.n), pct(sem.em.ok, sem.em.n), pct(mes.em.ok, mes.em.n)),
           row('Dias com estudo', hoje.dias, sem.dias, mes.dias),
           row('Missões do Dia', hoje.missions, sem.missions, mes.missions)))),
     h('section', { class: 'card' }, h('h2', {}, 'Evolução semanal'), svgEl(`<div>${weeklyChart(weekly(8))}</div>`), monthly()),
@@ -211,7 +214,7 @@ function correcoes(b) {
     const fbk = h('textarea', { class: 'inp', rows: 2, placeholder: 'Recado para a criança (ex.: Adorei a tua história! Atenção à letra maiúscula no início das frases.)' });
     const stars = h('select', { class: 'inp small' }, [1, 2, 3].map(n => h('option', { value: n }, '⭐'.repeat(n))));
     b.append(h('section', { class: 'card' }, h('p', { class: 'muted small' }, new Date(r.t).toLocaleString('pt-PT') + (r.source ? ` · ${r.source}` : '')),
-      h('p', {}, h('b', {}, r.prompt)), h('blockquote', { class: 'kid-text' }, r.text), field('Recado', fbk), field('Estrelas de esforço', stars),
+      h('p', {}, h('b', {}, r.prompt)), r.criterios ? h('p', { class: 'small' }, '🔎 O que verificar: ' + r.criterios) : '', h('blockquote', { class: 'kid-text' }, r.text), field('Recado', fbk), field('Estrelas de esforço', stars),
       h('button', { class: 'btn primary', type: 'button', onclick: () => { r.status = 'reviewed'; r.feedback = fbk.value.trim(); r.stars = Number(stars.value); r.seen = false; s.rewards.stars += r.stars; save(true); toast('Revisto!'); paisScreen(clear(b.parentElement), 'correcoes'); } }, 'Marcar como revisto')));
   }
   if (done.length) b.append(h('section', { class: 'card' }, h('h2', {}, 'Já revistos'), done.map(r => h('details', {}, h('summary', {}, `${new Date(r.t).toLocaleDateString('pt-PT')} — ${r.prompt}`), h('blockquote', { class: 'kid-text' }, r.text), r.feedback ? h('p', {}, '💬 ' + r.feedback) : null))));
@@ -273,10 +276,10 @@ function definicoes(b) {
       s.profile.name = name.value.trim().slice(0, 30); st.sessionMin = clamp(sess.value, 5, 60); st.dailyGoalMin = clamp(goal.value, 5, 60); save(true); toast('Guardado.');
     } }, 'Guardar')),
     h('section', { class: 'card' }, h('h2', {}, 'Som, voz e animações'),
-      chk('sound', 'Sons'), chk('animations', 'Animações e confettis'), chk('tts', 'Leitura em voz alta (enunciados, ditados, histórias)'), chk('bigText', 'Letra maior'),
+      chk('sound', 'Sons'), chk('friends', 'Os amigos do mascote aparecem de vez em quando nas sessões'), chk('animations', 'Animações e confettis'), chk('tts', 'Leitura em voz alta (enunciados, ditados, histórias)'), chk('bigText', 'Letra maior'),
       h('p', { class: vi.ok ? 'muted' : 'warn' }, vi.msg),
       h('button', { class: 'btn small', type: 'button', onclick: () => speak('Olá! Eu sou o Tito. Vamos aprender juntos?') }, '🔊 Testar a voz')),
-    h('section', { class: 'card' }, h('h2', {}, 'PIN'), h('button', { class: 'btn', type: 'button', onclick: () => { st.pinHash = null; save(true); sessionStorage.removeItem(UNLOCK_KEY); location.hash = '#/pais'; window.dispatchEvent(new HashChangeEvent('hashchange')); } }, 'Alterar PIN')));
+    h('section', { class: 'card' }, h('h2', {}, 'PIN'), h('button', { class: 'btn', type: 'button', onclick: () => { setPin(null); sessionStorage.removeItem(UNLOCK_KEY); location.hash = '#/pais'; window.dispatchEvent(new HashChangeEvent('hashchange')); } }, 'Alterar PIN')));
 }
 const num = (v, min, max) => h('input', { class: 'inp small', type: 'number', min, max, value: v });
 const clamp = (v, a, b) => Math.max(a, Math.min(b, Number(v) || a));
@@ -301,7 +304,7 @@ function dados(b) {
       h('button', { class: 'btn', type: 'button', onclick: () => downloadFile(`tito-relatorio-${today()}.html`, reportHTML(), 'text/html') }, '📄 Exportar relatório de evolução (HTML)'), ' ',
       h('button', { class: 'btn', type: 'button', onclick: () => downloadFile(`tito-historico-${today()}.csv`, historyCSV(), 'text/csv') }, '📈 Exportar histórico (CSV)')),
     h('section', { class: 'card danger' }, h('h2', {}, 'Apagar tudo'),
-      h('p', {}, 'Apaga todo o progresso, definições e PIN deste dispositivo. Não pode ser desfeito — exporte primeiro uma cópia.'),
+      h('p', {}, 'Apaga o progresso de TODAS as crianças, as definições e o PIN deste dispositivo. Não pode ser desfeito — exporte primeiro uma cópia. (Para apagar só uma criança, use o separador «Crianças».)'),
       h('button', { class: 'btn danger', type: 'button', onclick: async () => {
         if (!(await confirmBox('Tem a certeza? Todo o progresso será apagado.', 'Continuar'))) return;
         if (!(await confirmBox('Última confirmação: apagar definitivamente?', 'Apagar tudo'))) return;

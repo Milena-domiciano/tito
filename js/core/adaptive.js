@@ -18,7 +18,7 @@ export function topicState(id) {
 }
 
 /** Regista uma resposta. firstTry = acertou à primeira, sem ver a explicação. */
-export function recordAttempt(topic, firstTry, key, { level } = {}) {
+export function recordAttempt(topic, firstTry, key, { level, sub } = {}) {
   const s = getState();
   const t = topicState(topic);
   const now = Date.now();
@@ -41,9 +41,10 @@ export function recordAttempt(topic, firstTry, key, { level } = {}) {
   // agregados diários
   const d = dayStats();
   const disc = TOPICO[topic]?.disc || 'mat';
+  d[disc] ??= { n: 0, ok: 0 };
   d.n++; d[disc].n++;
   if (firstTry) { d.ok++; d[disc].ok++; }
-  s.history.unshift({ t: now, topic, ok: firstTry ? 1 : 0, lvl: level ?? t.level });
+  s.history.unshift({ t: now, topic, ok: firstTry ? 1 : 0, lvl: level ?? t.level, ...(sub ? { sub } : {}) });
   if (s.history.length > 4000) s.history.length = 4000;
   return change;
 }

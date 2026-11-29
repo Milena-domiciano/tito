@@ -1,7 +1,7 @@
 // Arranque da aplicação, navegação e contagem do tempo de estudo.
-import { load, getState, save, dayStats, update } from './core/store.js';
-import { setCustom } from './gen/index.js';
-import { h, clear, toast } from './ui/dom.js';
+import { load, getState, save, dayStats, update, profiles } from './core/store.js';
+import { applySettings, APP_VERSION } from './core/settings.js';
+import { h, clear } from './ui/dom.js';
 import { homeScreen } from './screens/home.js';
 import { aprenderScreen, licaoScreen, temaScreen } from './screens/aprender.js';
 import { reverScreen } from './screens/rever.js';
@@ -11,35 +11,53 @@ import { tpcScreen, tpcPlay } from './screens/tpc.js';
 import { missaoScreen, missionSummary } from './screens/missao.js';
 import { paisScreen } from './screens/pais.js';
 import { praticarScreen } from './screens/praticar.js';
+import { perfisScreen, mascoteScreen } from './screens/perfis.js';
+import { explorarScreen } from './screens/explorar.js';
+import { labScreen } from './screens/laboratorio.js';
+import { curiosidadeScreen } from './screens/curiosidade.js';
 
-export const APP_VERSION = '1.0.0';
+export { APP_VERSION, applySettings };
 
 const ROUTES = [
   [/^$|^home$/, homeScreen],
+  [/^perfis$/, perfisScreen],
+  [/^mascote$/, mascoteScreen],
   [/^aprender$/, aprenderScreen],
-  [/^aprender\/(pt|mat)$/, temaScreen],
+  [/^aprender\/(pt|mat|em)$/, temaScreen],
   [/^licao\/(.+)$/, licaoScreen],
   [/^praticar\/(.+)$/, praticarScreen],
   [/^rever$/, reverScreen],
   [/^conquistas$/, conquistasScreen],
-  [/^jogos$/, jogosScreen],
+  [/^jogos(?:\/(pt|mat|em))?$/, jogosScreen],
   [/^jogo\/(.+)$/, jogoScreen],
   [/^tpc$/, tpcScreen],
   [/^tpc\/(.+)$/, tpcPlay],
   [/^missao$/, missaoScreen],
   [/^resumo$/, missionSummary],
+  [/^explorar(?:\/(.+))?$/, explorarScreen],
+  [/^laboratorio(?:\/(.+))?$/, labScreen],
+  [/^curiosidade$/, curiosidadeScreen],
   [/^pais(?:\/(.+))?$/, paisScreen],
 ];
 // Ecrãs em que a criança está a estudar (contam para o tempo de estudo)
-const ACTIVE = /^(licao|praticar|rever|jogo|tpc\/|missao)/;
+const ACTIVE = /^(licao|praticar|rever|jogo\/|tpc\/|missao|explorar\/|laboratorio\/|curiosidade)/;
+const CHOSEN_KEY = 'tito-perfil-escolhido';
 
 let currentRoute = '';
 export const go = (r) => { location.hash = '#/' + r; };
 
 function route() {
   const r = decodeURIComponent(location.hash.replace(/^#\/?/, ''));
+  // Com várias crianças, pergunta-se quem vai estudar no início de cada utilização.
+  if (r === 'perfis') { try { sessionStorage.setItem(CHOSEN_KEY, '1'); } catch { /* */ } }
+  else if (!/^pais/.test(r)) {
+    let chosen = false; try { chosen = !!sessionStorage.getItem(CHOSEN_KEY); } catch { /* */ }
+    if (profiles().length > 1 && !chosen) return go('perfis');
+    if (!getState().rewards.mascot && r !== 'mascote') return go('mascote');
+  }
   currentRoute = r;
   window.speechSynthesis?.cancel();
+  document.querySelectorAll('.modal-back').forEach(m => m.remove()); // fecha janelas abertas ao mudar de ecrã
   const root = document.getElementById('app');
   clear(root);
   root.className = 'screen';
@@ -62,18 +80,12 @@ setInterval(() => {
   if (document.visibilityState !== 'visible' || !ACTIVE.test(currentRoute)) return;
   if (Date.now() - lastInteraction > 90_000) return; // inativo
   dayStats().secs += 5;
+  const disc = /em\.|explorar|laboratorio|curiosidade|jogo\/em-/.test(currentRoute) ? 'em' : null;
+  if (disc) dayStats().emSecs = (dayStats().emSecs || 0) + 5;
   save();
 }, 5000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') save(true); });
 window.addEventListener('pagehide', () => save(true));
-
-function applySettings() {
-  const s = getState().settings;
-  document.documentElement.classList.toggle('no-anim', !s.animations);
-  document.documentElement.classList.toggle('big-text', !!s.bigText);
-  setCustom(getState().custom);
-}
-export { applySettings };
 
 // ---------- Service worker (offline) ----------
 if ('serviceWorker' in navigator && location.protocol !== 'file:' && !/[?&]nosw/.test(location.search)) {
@@ -82,8 +94,8 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:' && !/[?&]nosw/
       const nw = reg.installing;
       nw?.addEventListener('statechange', () => {
         if (nw.state === 'installed' && navigator.serviceWorker.controller) {
-          const bar = h('div', { class: 'update-bar' }, 'Há uma nova versão da aplicação. ',
-            h('button', { class: 'btn small primary', onclick: () => { nw.postMessage('skipWaiting'); } }, 'Atualizar agora'));
+          const bar = h('div', { class: 'update-bar' }, 'Há uma nova versão da aplicação. O progresso mantém-se. ',
+            h('button', { class: 'btn small primary', onclick: () => { save(true); nw.postMessage('skipWaiting'); } }, 'Atualizar agora'));
           document.body.append(bar);
         }
       });

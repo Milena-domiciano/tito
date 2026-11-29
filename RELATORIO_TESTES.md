@@ -74,3 +74,56 @@ Durante os testes foram detetados e **corrigidos** estes problemas:
   - Depois de publicar, confirme no iPhone: instalar → fazer um exercício → fechar a aplicação → reabrir em modo de avião → o progresso continua lá.
 - **Voz pt-PT:** depende das vozes instaladas no dispositivo. No ambiente de teste não havia voz portuguesa. O código escolhe automaticamente a voz pt-PT e, na falta dela, mostra a alternativa para um adulto ler.
 - **Impressão em papel:** foi verificado o conteúdo gerado para impressão, mas não uma impressão física.
+
+
+---
+
+# Versão 2: Estudo do Meio, perfis e mascotes (29/11/2026)
+
+## Testes automatizados
+
+Comando: `node --test tests/*.test.mjs`. **Resultado: 85 testes, 85 aprovados, 0 falhados.**
+
+| Ficheiro | O que verifica |
+|---|---|
+| `generators.test.mjs` | Os 59 geradores (incluindo os 10 de Estudo do Meio), com 250 exercícios por nível: estrutura, resposta certa aceite e errada rejeitada |
+| `em-banco.test.mjs` | Os 577 exercícios do banco: estrutura, tipos, índices, opções, ids únicos, enunciados repetidos. As 141 curiosidades: campos e fonte |
+| `adaptive.test.mjs` | Todos os testes anteriores, mais os novos de perfis e amigos (lista abaixo) |
+
+Testes novos de perfis e amigos em `adaptive.test.mjs`:
+- **Migração do formato antigo:** os dados, o PIN e o Tito são mantidos.
+- **Perfis:** criar e trocar de criança, sem misturar progressos.
+- **Cópia de segurança:** exportar e importar todas as crianças.
+- **Apagar perfis:** não é possível apagar o último.
+- **Amigos e cores:** o mascote escolhido não aparece como amigo; desbloqueio por medalhas; a cor própria do mascote está sempre disponível.
+
+## Testes no browser (Chromium, iPhone 375×812 e iPad 768×1024)
+
+| Teste | Resultado |
+|---|---|
+| **Migração de dados reais da v1** (estrelas, níveis, definições, PIN) para o 1.º perfil | ✅ tudo preservado; Estudo do Meio ativo |
+| Desenhar os **577 exercícios** de Estudo do Meio | ✅ 0 erros |
+| Abrir **32 ecrãs** (perfis, mascote, aprender, explorar ×4, laboratório, curiosidade, jogos, missão, conquistas, 11 jogos…) | ✅ sem erros |
+| **Labirinto** no nível 3 em ecrã de 375 px | ✅ largura da página = largura do ecrã (antes cortava o lado direito) |
+| Criar o 2.º perfil (Pedro + Raposa Rui), trocar e voltar à Ana | ✅ progressos separados; «Quem vai aprender hoje?» ao abrir |
+| Cópia de segurança com 2 crianças: exportar → apagar tudo → importar | ✅ |
+| Laboratório «gelo» (termómetro) e «flutua» (hipótese por classificação, teste dos 8 objetos) | ✅ 6 passos completos, comparação com a previsão |
+| Jogos: Gota de Água, A Minha Planta, Missão Reciclagem, Detetive do Corpo Humano | ✅ completos, com medalha «Amigo do ambiente» |
+| **Ficha de avaliação** de Estudo do Meio | ✅ sem pistas durante a ficha; correção e explicações no fim |
+| Ficha filtrada por subtema | ✅ (corrigido: havia perguntas repetidas) |
+| Área dos Pais: 10 separadores; criar ficha com subtema e modo de avaliação; registar teste a 5 dias | ✅ plano de revisão diário e cartão no ecrã inicial |
+| **Missão do Dia com as 3 disciplinas** (36 exercícios, mini-jogo de EM, resumo) | ✅ |
+| «Explica de outra maneira» depois de um erro | ✅ |
+| **Offline:** o service worker guarda 55 ficheiros; servidor desligado → as áreas novas abrem | ✅ |
+
+**Correções feitas durante os testes:**
+- erro de sintaxe num separador novo dos pais;
+- pontos do corpo humano desalinhados;
+- janelas que ficavam abertas ao mudar de ecrã;
+- títulos partidos a meio das palavras;
+- explicações que diziam «Isso mesmo!» depois de um erro;
+- texto sobre a ebulição e a evaporação.
+
+**Revisão manual do conteúdo:** 24 exercícios escolhidos ao acaso estavam todos corretos.
+
+**Continua sem teste:** o Safari num iPhone real.

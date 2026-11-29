@@ -1,9 +1,10 @@
 // Registo central de geradores + validação de respostas (puro, testável em Node).
 import { MAT_GENERATORS } from './matematica.js';
 import { PT_GENERATORS, setCustomContent } from './portugues.js';
+import { EM_GENERATORS } from './estudomeio.js';
 import { makeRng, normText, normNum, shuffle } from './util.js';
 
-export const GENERATORS = { ...MAT_GENERATORS, ...PT_GENERATORS };
+export const GENERATORS = { ...MAT_GENERATORS, ...PT_GENERATORS, ...EM_GENERATORS };
 let customExercises = [];
 
 /** Conteúdos acrescentados pelo adulto: {palavras:[...], exercicios:[...]} */
@@ -27,7 +28,7 @@ export function generate(topic, level = 1, o = {}) {
   if (!g) throw new Error('Tópico desconhecido: ' + topic);
   let e;
   for (let i = 0; i < 12; i++) {
-    e = g(rng, level, o.opts || {});
+    e = g(rng, level, { ...(o.opts || {}), _avoid: avoid });
     if (!avoid.has(e.key)) break;
   }
   return finalize(e, topic, level);

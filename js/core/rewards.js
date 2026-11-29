@@ -1,5 +1,5 @@
 // Gamificação saudável: estrelas por esforço e acerto, medalhas por marcos de aprendizagem,
-// desbloqueios de personalização. Sem penalizações, sem «séries» que se perdem, sem pressão para usar mais.
+// desbloqueios de personalização e amigos. Sem penalizações, sem «séries» que se perdem.
 import { getState } from './store.js';
 import { TOPICOS } from '../content/curriculo.js';
 import { status } from './adaptive.js';
@@ -11,6 +11,7 @@ export const CORES = [
   { id: 'laranja', nome: 'Laranja-sol', body: '#f0a04b', belly: '#fcebd7', stars: 80 },
   { id: 'rosa', nome: 'Rosa-chiclete', body: '#e87ca8', belly: '#fbe1ec', stars: 130 },
   { id: 'dourado', nome: 'Dourado', body: '#d4a72c', belly: '#f8eecb', stars: 300 },
+  { id: 'turquesa', nome: 'Turquesa', body: '#3fb7b0', belly: '#d8f3f1', stars: 0, oculta: true },
 ];
 export const ACESSORIOS = [
   { id: 'laco', nome: 'Laço', emoji: '🎀', stars: 10 },
@@ -22,17 +23,35 @@ export const ACESSORIOS = [
   { id: 'coroa', nome: 'Coroa', emoji: '👑', stars: 220 },
   { id: 'capelo', nome: 'Capelo de sábio', emoji: '🎓', stars: 400 },
 ];
-export const AMIGOS = [
-  { id: 'tina', nome: 'Tartaruga Tina', emoji: '🐢', medals: 2, frase: 'Devagar se vai ao longe!' },
-  { id: 'rui', nome: 'Raposa Rui', emoji: '🦊', medals: 4, frase: 'Adoro adivinhas e problemas difíceis!' },
-  { id: 'olavo', nome: 'Polvo Olavo', emoji: '🐙', medals: 6, frase: 'Com oito braços conto até oito num instante.' },
-  { id: 'ivo', nome: 'Ouriço Ivo', emoji: '🦔', medals: 9, frase: 'Sou picante por fora e doce por dentro.' },
-  { id: 'dina', nome: 'Golfinha Dina', emoji: '🐬', medals: 12, frase: 'Vamos mergulhar nas histórias!' },
-  { id: 'leo', nome: 'Leão Léo', emoji: '🦁', medals: 16, frase: 'Coragem! Errar faz parte de aprender.' },
-];
 
-const total = (s) => Object.values(s.days).reduce((a, d) => a + d.n, 0);
-const diasEstudo = (s) => Object.values(s.days).filter(d => d.n > 0).length;
+/** Mascotes que a criança pode escolher como companheiro principal. */
+export const MASCOTES = {
+  tito: { id: 'tito', art: 'o', nome: 'Tito', especie: 'o mocho', emoji: '🦉', cor: 'azul', desc: 'Curioso e sabichão. Adora perguntas difíceis.',
+    frases: { ok: ['Uhu-uhu! Muito bem!', 'Até as minhas penas se arrepiaram! 🦉'], retry: ['Um mocho também pensa duas vezes. Tenta outra vez!'] } },
+  rui: { id: 'rui', art: 'a', nome: 'Raposa Rui', especie: 'a raposa', emoji: '🦊', cor: 'laranja', desc: 'Brincalhão e esperto. Adora adivinhas e desafios.',
+    frases: { ok: ['Que esperteza! Até eu fiquei de boca aberta! 🦊', 'Apanhaste a resposta como uma raposa matreira!'], retry: ['Hum, quase! Vamos farejar a resposta outra vez.'] } },
+  tina: { id: 'tina', art: 'a', nome: 'Tartaruga Tina', especie: 'a tartaruga', emoji: '🐢', cor: 'verde', desc: 'Calma e paciente. Diz que devagar se vai ao longe.',
+    frases: { ok: ['Devagarinho e certinho! 🐢', 'Com calma, chegaste lá!'], retry: ['Sem pressa. Respira fundo e tenta outra vez.'] } },
+  olavo: { id: 'olavo', art: 'o', nome: 'Polvo Olavo', especie: 'o polvo', emoji: '🐙', cor: 'roxo', desc: 'Conta com os oito braços. Adora números.',
+    frases: { ok: ['Bato palmas com os oito braços! 🐙', 'Oito vezes bravo!'], retry: ['Até com oito braços às vezes falho. Tenta outra vez!'] } },
+  dina: { id: 'dina', art: 'a', nome: 'Golfinha Dina', especie: 'a golfinha', emoji: '🐬', cor: 'turquesa', desc: 'Alegre e aventureira. Adora histórias e o mar.',
+    frases: { ok: ['Que salto de alegria! 🐬', 'Mergulhaste mesmo na resposta certa!'], retry: ['Vamos mergulhar outra vez nesta pergunta!'] } },
+};
+
+/** Amigos: todas as personagens menos o mascote escolhido. Aparecem nas sessões quando desbloqueados. */
+export const AMIGOS = [
+  { id: 'tito', nome: 'Mocho Tito', emoji: '🦉', frase: 'Uhu! Gosto de ver alguém a aprender.', temas: ['pt.alfa', 'pt.cls'], momentos: [], frases: MASCOTES.tito.frases },
+  { id: 'rui', nome: 'Raposa Rui', emoji: '🦊', frase: 'Adoro adivinhas e problemas difíceis!', temas: ['mat.prob', 'mat.alg', 'em.portugal'], momentos: [], frases: MASCOTES.rui.frases },
+  { id: 'tina', nome: 'Tartaruga Tina', emoji: '🐢', frase: 'Devagar se vai ao longe!', temas: ['em.animais', 'em.ambiente'], momentos: ['revisao'], frases: MASCOTES.tina.frases },
+  { id: 'olavo', nome: 'Polvo Olavo', emoji: '🐙', frase: 'Com oito braços conto até oito num instante.', temas: ['mat.op', 'mat.num'], momentos: [], frases: MASCOTES.olavo.frases },
+  { id: 'dina', nome: 'Golfinha Dina', emoji: '🐬', frase: 'Vamos mergulhar nas histórias!', temas: ['pt.leitura', 'em.natureza'], momentos: [], frases: MASCOTES.dina.frases },
+  { id: 'ivo', nome: 'Ouriço Ivo', emoji: '🦔', frase: 'Sou picante por fora e doce por dentro.', temas: ['pt.orto', 'pt.ditado', 'em.plantas'], momentos: [],
+    frases: { ok: ['Espetacular! E não é por causa dos meus espinhos! 🦔'], retry: ['Os espinhos dão jeito, mas a atenção dá mais. Tenta outra vez!'] } },
+  { id: 'leo', nome: 'Leão Léo', emoji: '🦁', frase: 'Coragem! Errar faz parte de aprender.', temas: ['em.saude', 'em.corpo'], momentos: ['explain'],
+    frases: { ok: ['Rugido de campeão! 🦁'], retry: ['Coragem! Os leões também tentam outra vez.'] } },
+];
+const LIMIARES = [1, 3, 5, 8, 11, 15]; // medalhas necessárias para cada amigo (pela ordem)
+
 export const MEDALHAS = [
   { id: 'primeiro', nome: 'Primeiro passo', emoji: '👣', desc: 'Fazer o primeiro exercício.', test: s => total(s) >= 1 },
   { id: 'ex25', nome: 'Aquecido', emoji: '🔥', desc: 'Fazer 25 exercícios.', test: s => total(s) >= 25 },
@@ -56,7 +75,14 @@ export const MEDALHAS = [
   { id: 'dominio5', nome: 'Sabichão', emoji: '🦉', desc: 'Dominar 5 temas.', test: () => TOPICOS.filter(t => status(t.id).code === 'dominado').length >= 5 },
   { id: 'dominio15', nome: 'Grande sábio', emoji: '🧠', desc: 'Dominar 15 temas.', test: () => TOPICOS.filter(t => status(t.id).code === 'dominado').length >= 15 },
   { id: 'persistente', nome: 'Persistente', emoji: '💪', desc: 'Acertar 20 exercícios depois de uma explicação.', test: s => (s.rewards.recovered || 0) >= 20 },
+  { id: 'explorador', nome: 'Explorador do mundo', emoji: '🌍', desc: 'Descobrir 20 coisas em «Explorar o Mundo».', test: s => (s.rewards.explored || []).length >= 20 },
+  { id: 'cientista', nome: 'Pequeno cientista', emoji: '🔬', desc: 'Fazer 3 experiências no laboratório.', test: s => (s.rewards.labDone || []).length >= 3 },
+  { id: 'cientista8', nome: 'Grande cientista', emoji: '🧪', desc: 'Fazer todas as experiências do laboratório.', test: s => (s.rewards.labDone || []).length >= 8 },
+  { id: 'curioso', nome: 'Muito curioso', emoji: '💡', desc: 'Responder a 10 «Sabias que…?».', test: s => (s.rewards.curiosities || []).length >= 10 },
+  { id: 'ecologista', nome: 'Amigo do ambiente', emoji: '♻️', desc: 'Completar a Missão Reciclagem.', test: s => !!s.rewards.gamesPlayed['em-reciclagem'] },
 ];
+function total(s) { return Object.values(s.days).reduce((a, d) => a + d.n, 0); }
+function diasEstudo(s) { return Object.values(s.days).filter(d => d.n > 0).length; }
 
 /** Verifica e atribui medalhas novas. Devolve a lista das novas. */
 export function checkMedals() {
@@ -70,11 +96,16 @@ export function checkMedals() {
   return novas;
 }
 export function addStars(n) { getState().rewards.stars += n; }
-export const unlockedColors = () => CORES.filter(c => getState().rewards.stars >= c.stars);
+const myMascot = () => getState()?.rewards.mascot || 'tito';
+export const unlockedColors = () => CORES.filter(c => (!c.oculta && getState().rewards.stars >= c.stars) || c.id === MASCOTES[myMascot()]?.cor);
 export const unlockedAcc = () => ACESSORIOS.filter(a => getState().rewards.stars >= a.stars);
-export const unlockedFriends = () => AMIGOS.filter(a => getState().rewards.medals.length >= a.medals);
+/** Amigos (todas as personagens menos o mascote escolhido), com a medalha necessária para cada um. */
+export function friendsWithThreshold() {
+  return AMIGOS.filter(a => a.id !== myMascot()).map((a, i) => ({ ...a, medals: LIMIARES[i] ?? 20 }));
+}
+export const unlockedFriends = () => friendsWithThreshold().filter(a => getState().rewards.medals.length >= a.medals);
 export function nextUnlock() {
   const st = getState().rewards.stars;
-  const all = [...CORES.map(c => ({ ...c, tipo: 'cor' })), ...ACESSORIOS.map(a => ({ ...a, tipo: 'acessório' }))].filter(x => x.stars > st).sort((a, b) => a.stars - b.stars);
+  const all = [...CORES.filter(c => !c.oculta).map(c => ({ ...c, tipo: 'cor' })), ...ACESSORIOS.map(a => ({ ...a, tipo: 'acessório' }))].filter(x => x.stars > st).sort((a, b) => a.stars - b.stars);
   return all[0] || null;
 }

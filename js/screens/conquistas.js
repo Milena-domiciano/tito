@@ -1,8 +1,8 @@
 import { h, svgEl, clear } from '../ui/dom.js';
 import { topBar } from './home.js';
 import { getState, save, today } from '../core/store.js';
-import { CORES, ACESSORIOS, AMIGOS, MEDALHAS, unlockedFriends, nextUnlock } from '../core/rewards.js';
-import { titoSVG } from '../ui/mascot.js';
+import { CORES, ACESSORIOS, MEDALHAS, friendsWithThreshold, unlockedColors, nextUnlock, MASCOTES } from '../core/rewards.js';
+import { titoSVG, friendAvatar, mascotName } from '../ui/mascot.js';
 import { TOPICOS } from '../content/curriculo.js';
 import { status } from '../core/adaptive.js';
 import { sfx } from '../core/audio.js';
@@ -48,8 +48,9 @@ export function conquistasScreen(root) {
   drawPreview();
   const dominados = TOPICOS.filter(t => status(t.id).code === 'dominado').length;
 
-  const colorRow = h('div', { class: 'swatches' }, CORES.map(c => {
-    const locked = r.stars < c.stars;
+  const disponiveis = unlockedColors();
+  const colorRow = h('div', { class: 'swatches' }, CORES.filter(c => !c.oculta || disponiveis.includes(c)).map(c => {
+    const locked = !disponiveis.includes(c);
     return h('button', { type: 'button', class: 'swatch' + (r.equipped.color === c.id ? ' on' : ''), disabled: locked || null, title: c.nome,
       style: { background: c.body }, 'aria-label': `${c.nome}${locked ? ` (precisa de ${c.stars} estrelas)` : ''}`,
       onclick: () => { r.equipped.color = c.id; save(); sfx('star'); conquistasScreenRefresh(root); } }, locked ? '🔒' : '');
@@ -62,11 +63,11 @@ export function conquistasScreen(root) {
         onclick: () => { r.equipped.acc = a.id; save(); sfx('star'); conquistasScreenRefresh(root); } }, locked ? '🔒' : a.emoji, h('small', {}, locked ? `${a.stars} ⭐` : a.nome));
     }));
 
-  const friends = unlockedFriends();
+  const amigos = friendsWithThreshold();
   root.append(topBar('🏆 As Minhas Conquistas'),
     h('section', { class: 'card stats-row' },
       stat('⭐', r.stars, 'estrelas'), stat('🏅', r.medals.length, 'medalhas'), stat('🎯', r.missions, 'missões'), stat('🦉', dominados, 'temas dominados')),
-    h('section', { class: 'card' }, h('h2', {}, 'Personaliza o Tito'),
+    h('section', { class: 'card' }, h('div', { class: 'row between' }, h('h2', {}, `Personaliza ${mascotName()}`), h('a', { class: 'btn small ghost', href: '#/mascote' }, '🔄 Trocar de companheiro')),
       h('div', { class: 'custom' }, preview, h('div', {}, h('h3', {}, 'Cores'), colorRow, h('h3', {}, 'Acessórios'), accRow)),
       nu ? h('p', { class: 'muted' }, `Próximo desbloqueio: ${nu.emoji || '🎨'} ${nu.nome} — faltam ${nu.stars - r.stars} ⭐`) : h('p', {}, 'Desbloqueaste tudo! 🎉')),
     h('section', { class: 'card' }, h('h2', {}, 'Medalhas'),
@@ -74,11 +75,11 @@ export function conquistasScreen(root) {
         const has = r.medals.includes(m.id);
         return h('div', { class: 'medal' + (has ? ' has' : '') }, h('span', { class: 'me' }, has ? m.emoji : '🔒'), h('b', {}, m.nome), h('small', {}, m.desc));
       }))),
-    h('section', { class: 'card' }, h('h2', {}, 'Amigos do Tito'),
-      h('p', { class: 'muted' }, 'Ganha medalhas para conheceres novos amigos!'),
-      h('div', { class: 'friends' }, AMIGOS.map(a => {
-        const has = friends.includes(a);
-        return h('div', { class: 'friend' + (has ? ' has' : '') }, h('span', { class: 'fe' }, has ? a.emoji : '❔'), h('b', {}, has ? a.nome : `${a.medals} medalhas`), has ? h('small', {}, `«${a.frase}»`) : null);
+    h('section', { class: 'card' }, h('h2', {}, `Os amigos de ${mascotName()}`),
+      h('p', { class: 'muted' }, 'Ganha medalhas para conheceres novos amigos. Quando os conheces, vão aparecer nas tuas aventuras!'),
+      h('div', { class: 'friends' }, amigos.map(a => {
+        const has = r.medals.length >= a.medals;
+        return h('div', { class: 'friend' + (has ? ' has' : '') }, has ? svgEl(`<div class="fav">${friendAvatar(a.id, 64)}</div>`) : h('span', { class: 'fe' }, '❔'), h('b', {}, has ? a.nome : `${a.medals} ${a.medals === 1 ? 'medalha' : 'medalhas'}`), has ? h('small', {}, `«${a.frase}»`) : null);
       }))),
     h('section', { class: 'card' }, h('h2', {}, 'A minha evolução'), svgEl(`<div>${weeklyChart(weekly(8))}</div>`)),
   );

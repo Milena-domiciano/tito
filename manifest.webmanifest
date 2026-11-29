@@ -1,7 +1,7 @@
 {
-  "name": "Aprender com o Tito",
-  "short_name": "Tito",
-  "description": "Português e Matemática do 2.º ano, a brincar.",
+  "name": "Aventura do Saber",
+  "short_name": "Aventura",
+  "description": "Português, Matemática e Estudo do Meio do 2.º ano, a brincar.",
   "lang": "pt-PT",
   "id": "./",
   "start_url": "./",

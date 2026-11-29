@@ -334,7 +334,7 @@ export function corrigirErros(rng, level) {
     const tokens = f.replace('.', '').split(' ');
     tokens[tokens.length - 1] += '.';
     const idx = tokens.findIndex(t => t.replace('.', '') === bad);
-    return ex({ type: 'tap', key: `corr:t:${bad}`, prompt: 'O Tito enganou-se numa palavra. Toca na palavra mal escrita.', tokens, answer: [idx], multi: false, inline: true,
+    return ex({ type: 'tap', key: `corr:t:${bad}`, prompt: 'Há uma palavra mal escrita nesta frase. Toca nela.', tokens, answer: [idx], multi: false, inline: true,
       hint: o.rule, explain: `«${bad}» escreve-se «${o.w}». ${o.rule}` });
   }
   return ex({ type: 'input', inputMode: 'text', key: `corr:i:${bad}`, prompt: `Esta palavra está mal escrita: «${bad}». Escreve-a corretamente.`, answer: o.w, hint: o.rule, explain: `Escreve-se «${o.w}». ${o.rule}` });

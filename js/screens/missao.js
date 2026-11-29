@@ -1,5 +1,5 @@
 // «Missão do Dia»: sessão diária equilibrada e adaptada ao progresso.
-// Aquecimento de cálculo mental → Português → Matemática → revisão → mini-jogo → resumo.
+// Aquecimento → disciplinas escolhidas (Português, Matemática, Estudo do Meio) → revisão → mini-jogo → resumo.
 // Sem penalizações por dias sem estudo; no fim sugere-se uma pausa.
 import { h, clear, svgEl } from '../ui/dom.js';
 import { topBar } from './home.js';
@@ -9,42 +9,57 @@ import { runSession } from '../ui/player.js';
 import { titoSays, titoSVG, pickFrase } from '../ui/mascot.js';
 import { TOPICO } from '../content/curriculo.js';
 import { JOGOS } from './jogos.js';
+import { JOGOS_EM } from './em-jogos.js';
 import { checkMedals, addStars } from '../core/rewards.js';
 import { sfx } from '../core/audio.js';
 
-/** Plano da missão para uma duração em minutos (≈ 2 exercícios por minuto + jogo). */
-export function planMission(minutes) {
-  const f = Math.max(0.5, minutes / 15);
-  const n = (base) => Math.max(1, Math.round(base * f));
-  const warm = Array.from({ length: n(3) }, () => ({ topic: 'mat.op.calc', tag: 'aquecimento' }));
-  const pt = pickTopics('pt', n(6)).map(topic => ({ topic, tag: 'Português' }));
-  const mat = pickTopics('mat', n(6)).map(topic => ({ topic, tag: 'Matemática' }));
-  const rev = reviewTopics(2);
-  const review = rev.length ? Array.from({ length: n(3) }, (_, i) => ({ topic: rev[i % rev.length], tag: 'revisão' })) : [];
-  const etapas = [
-    { id: 'warm', nome: 'Aquecimento de cálculo mental', emoji: '🔥', slots: warm },
-    { id: 'pt', nome: 'Português', emoji: '📖', slots: pt },
-    { id: 'mat', nome: 'Matemática', emoji: '🔢', slots: mat },
-  ];
-  if (review.length) etapas.push({ id: 'rev', nome: `Revisão: ${[...new Set(rev)].map(id => TOPICO[id].nome).join(' e ')}`, emoji: '🧠', slots: review });
+/** Plano da missão: duração em minutos e disciplinas escolhidas (≈ 1,5 exercícios por minuto + jogo/revisão). */
+export function planMission(minutes, discs = { pt: true, mat: true, em: true }) {
+  const sel = ['pt', 'mat', 'em'].filter(d => discs[d]);
+  if (!sel.length) sel.push('pt', 'mat', 'em');
+  const estudo = minutes * 0.75;                     // ~¾ do tempo para as disciplinas, ~¼ para revisão e jogo
+  const porDisc = Math.max(2, Math.round((estudo / sel.length) * 1.5));
+  const etapas = [];
+  if (sel.includes('mat')) etapas.push({ id: 'warm', nome: 'Aquecimento de cálculo mental', emoji: '🔥', slots: Array.from({ length: Math.max(1, Math.round(minutes / 7)) }, () => ({ topic: 'mat.op.calc' })) });
+  const NOMES = { pt: ['Português', '📖'], mat: ['Matemática', '🔢'], em: ['Estudo do Meio', '🌍'] };
+  for (const d of sel) etapas.push({ id: d, nome: NOMES[d][0], emoji: NOMES[d][1], slots: pickTopics(d, porDisc).map(topic => ({ topic })) });
+  const rev = sel.flatMap(d => reviewTopics(1, d)).slice(0, 2);
+  if (rev.length) etapas.push({ id: 'rev', nome: `Revisão: ${[...new Set(rev)].map(id => TOPICO[id].nome).join(' e ')}`, emoji: '🧠', slots: Array.from({ length: Math.max(2, Math.round(minutes / 6)) }, (_, i) => ({ topic: rev[i % rev.length] })) });
   return etapas;
 }
 
 export function missaoScreen(root) {
   const s = getState();
   const d = dayStats();
-  const etapas = planMission(s.settings.sessionMin);
-  const total = etapas.reduce((a, e) => a + e.slots.length, 0);
-  const mini = ['corrida', 'memoria', 'labirinto', 'silabas'];
-  const jogo = JOGOS.find(j => j.id === mini[(s.rewards.missions || 0) % mini.length]);
-  root.append(topBar('🚀 Missão do Dia'),
-    d.missions ? titoSays('Já cumpriste a missão de hoje! 🎉 Podes fazer outra, mas também é ótimo ir brincar, ler um livro ou passear. 🌳') : titoSays(`Olá, explorador! A missão de hoje tem ${etapas.length + 2} etapas. Preparado?`),
-    h('ol', { class: 'mission-steps' },
-      etapas.map(e => h('li', {}, h('span', {}, e.emoji), h('b', {}, e.nome), h('small', {}, `${e.slots.length} exercícios`))),
+  const discs = { ...s.settings.missionDiscs };
+  let etapas = planMission(s.settings.sessionMin, discs);
+  const total = () => etapas.reduce((a, e) => a + e.slots.length, 0);
+  const mini = discs.em ? ['corrida', 'em-reciclagem', 'memoria', 'em-gota', 'labirinto', 'silabas'] : ['corrida', 'memoria', 'labirinto', 'silabas'];
+  const todos = [...JOGOS, ...JOGOS_EM];
+  const jogo = todos.find(j => j.id === mini[(s.rewards.missions || 0) % mini.length]);
+  const lista = h('ol', { class: 'mission-steps' });
+  const info = h('p', { class: 'muted center small' });
+  const drawPlan = () => {
+    etapas = planMission(s.settings.sessionMin, discs);
+    clear(lista).append(
+      ...etapas.map(e => h('li', {}, h('span', {}, e.emoji), h('b', {}, e.nome), h('small', {}, `${e.slots.length} exercícios`))),
       h('li', {}, h('span', {}, jogo.emoji), h('b', {}, `Mini-jogo: ${jogo.nome}`), h('small', {}, 'para terminar em beleza')),
-      h('li', {}, h('span', {}, '🏆'), h('b', {}, 'Resumo do dia'), h('small', {}, 'o que aprendeste'))),
+      h('li', {}, h('span', {}, '🏆'), h('b', {}, 'Resumo do dia'), h('small', {}, 'o que aprendeste')));
+    info.textContent = `Duração prevista: cerca de ${s.settings.sessionMin} minutos (${total()} exercícios + mini-jogo).`;
+  };
+  const chips = h('div', { class: 'disc-chips', role: 'group', 'aria-label': 'Disciplinas de hoje' }, [['pt', '📖 Português'], ['mat', '🔢 Matemática'], ['em', '🌍 Estudo do Meio']].map(([k, l]) => {
+    const b = h('button', { type: 'button', class: 'chip toggle' + (discs[k] ? ' on' : ''), 'aria-pressed': String(!!discs[k]), onclick: () => {
+      if (discs[k] && Object.values(discs).filter(Boolean).length === 1) return; // pelo menos uma
+      discs[k] = !discs[k]; b.classList.toggle('on', discs[k]); b.setAttribute('aria-pressed', String(discs[k])); drawPlan();
+    } }, l);
+    return b;
+  }));
+  root.append(topBar('🚀 Missão do Dia'),
+    d.missions ? titoSays('Já cumpriste a missão de hoje! 🎉 Podes fazer outra, mas também é ótimo ir brincar, ler um livro ou passear. 🌳') : titoSays('Olá, explorador! Preparado para a missão de hoje?'),
+    h('p', { class: 'center' }, 'Hoje vamos estudar:'), chips, lista,
     h('div', { class: 'row center' }, h('button', { class: 'btn primary big', type: 'button', onclick: () => start() }, d.missions ? 'Fazer outra missão' : 'Começar a missão! 🚀')),
-    h('p', { class: 'muted center small' }, `Duração prevista: cerca de ${s.settings.sessionMin} minutos (${total} exercícios + mini-jogo).`));
+    info);
+  drawPlan();
 
   function start() {
     const slots = etapas.flatMap(e => e.slots.map(x => ({ ...x })));

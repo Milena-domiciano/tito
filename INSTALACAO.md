@@ -68,13 +68,21 @@ node tools/build-sw.mjs
 3. Da próxima vez que a aplicação for aberta com Internet, aparece a barra **«Há uma nova versão da aplicação — Atualizar agora»**.
 4. Toque em *Atualizar agora*. O progresso da criança **mantém-se**, porque fica guardado à parte dos ficheiros da aplicação.
 
+### Da versão 1 («Aprender com o Tito») para a versão 2 («Aventura do Saber»)
+
+- **Não é preciso desinstalar nada.** Abra a aplicação no iPhone com Internet. Quando aparecer «Há uma nova versão… Atualizar agora», toque no botão.
+- **O progresso é migrado automaticamente para o primeiro perfil.** Isto inclui as estrelas, as medalhas, os níveis, o TPC, os textos e o PIN. O Tito continua a ser o companheiro de quem já usava a aplicação.
+- **Por precaução, faça antes uma cópia de segurança.** Vá a *Área dos Pais › Dados › Exportar*.
+- **O ícone que já está no ecrã principal continua a funcionar.** Para ver o nome novo «Aventura» por baixo do ícone, remova o ícone antigo e volte a adicioná-lo pelo Safari. Remover o ícone não apaga o progresso enquanto não apagar os dados do Safari. Mesmo assim, faça primeiro a cópia de segurança.
+- **Várias crianças:** em *Área dos Pais › Crianças › Acrescentar criança*, ou no ecrã «Quem vai aprender hoje?».
+
 ## 5. Cópias de segurança
 
 O progresso fica no armazenamento local do dispositivo. Para não o perder (troca de telemóvel, limpeza de dados do Safari, etc.):
 
 1. *Área dos Pais › Dados › Exportar cópia de segurança*.
 2. No iPhone abre-se a folha de partilha. Escolha **Guardar em Ficheiros**, por exemplo na iCloud Drive, ou envie o ficheiro para si próprio.
-3. O ficheiro chama-se `tito-copia-AAAA-MM-DD.json` e tem apenas o progresso, sem fotografias nem contactos.
+3. O ficheiro chama-se `tito-copia-AAAA-MM-DD.json` e tem o progresso de **todas as crianças** do aparelho, sem fotografias nem contactos.
 
 Recomenda-se **uma cópia por semana**. O separador *Dados* mostra a data da última cópia.
 
