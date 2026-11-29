@@ -1,5 +1,10 @@
 # Instalação, atualização e cópias de segurança
 
+> ## 📱 Endereço da aplicação
+> ### **https://milena-domiciano.github.io/tito/**
+> Abra este endereço no **Safari** do iPhone ou do iPad e siga os passos da secção 2 para o pôr no ecrã principal.
+> A aplicação já está publicada: não precisa de fazer a secção 1.
+
 A aplicação é um conjunto de ficheiros estáticos (pasta `app/`). Para a instalar no iPhone, esses ficheiros têm de estar num endereço **HTTPS**. O iPhone só descarrega os ficheiros uma vez. A partir daí a aplicação funciona sem Internet, e **o progresso da criança nunca sai do dispositivo**.
 
 ## 1. Publicar gratuitamente (uma única vez)
@@ -24,12 +29,12 @@ A aplicação é um conjunto de ficheiros estáticos (pasta `app/`). Para a inst
 
 ## 2. Instalar no iPhone ou iPad
 
-1. Abra o endereço da aplicação no **Safari**. Tem de ser o Safari: no iOS, a instalação no ecrã principal funciona melhor a partir dele.
-2. Espere que o ecrã inicial do Tito apareça. Navegue 2 a 3 segundos para os ficheiros ficarem guardados para uso offline.
+1. Abra **https://milena-domiciano.github.io/tito/** no **Safari**. Tem de ser o Safari: no iOS, a instalação no ecrã principal funciona melhor a partir dele.
+2. Espere que o ecrã inicial da «Aventura do Saber» apareça. Navegue 2 a 3 segundos para os ficheiros ficarem guardados para uso offline.
 3. Toque no botão **Partilhar** (o quadrado com a seta para cima).
 4. Escolha **Adicionar ao ecrã principal**. Se não aparecer, deslize a lista para baixo ou toque em *Editar ações*.
-5. Confirme o nome «Tito» e toque em **Adicionar**.
-6. Abra a aplicação pelo ícone do mocho. Ela abre em ecrã inteiro, como uma aplicação normal.
+5. Confirme o nome «Aventura» e toque em **Adicionar**.
+6. Abra a aplicação pelo ícone do mocho («Aventura»). Ela abre em ecrã inteiro, como uma aplicação normal.
 
 **Primeira utilização (adulto):**
 - Entre na *Área dos Pais* e crie um PIN de 4 algarismos.
