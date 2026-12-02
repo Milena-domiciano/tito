@@ -8,6 +8,7 @@ import { createHW, printHW, SEG_POR_EXERCICIO } from './tpc.js';
 import { voiceInfo, speak } from '../core/audio.js';
 import { applySettings, APP_VERSION } from '../core/settings.js';
 import { tpcTab, emTab, testesTab, perfisTab, vozesPanel } from './pais-extra.js';
+import { escolaTab } from './pais-escola.js';
 import { setCustom } from '../gen/index.js';
 
 const UNLOCK_KEY = 'tito-pais-unlocked';
@@ -24,7 +25,7 @@ async function hashPin(pin, salt) {
 const isUnlocked = () => Number(sessionStorage.getItem(UNLOCK_KEY) || 0) > Date.now();
 const touchUnlock = () => sessionStorage.setItem(UNLOCK_KEY, String(Date.now() + UNLOCK_MS));
 
-const TABS = [['resumo', '📊 Resumo'], ['em', '🌍 Estudo do Meio'], ['materias', '📚 Matérias'], ['tpc', '✏️ TPC e fichas'], ['testes', '📅 Testes'], ['correcoes', '📝 Correções'], ['conteudos', '➕ Conteúdos'], ['perfis', '👥 Crianças'], ['definicoes', '⚙️ Definições'], ['dados', '💾 Dados']];
+const TABS = [['resumo', '📊 Resumo'], ['em', '🌍 Estudo do Meio'], ['materias', '📚 Matérias'], ['tpc', '✏️ TPC'], ['escola', '📋 Fichas e escola'], ['testes', '📅 Próximo teste'], ['correcoes', '📝 Correções'], ['conteudos', '➕ Conteúdos'], ['perfis', '👥 Crianças'], ['definicoes', '⚙️ Definições'], ['dados', '💾 Dados']];
 
 export function paisScreen(root, tab = 'resumo') {
   if (!isUnlocked()) return pinGate(root, () => paisScreen(clear(root), tab));
@@ -36,7 +37,7 @@ export function paisScreen(root, tab = 'resumo') {
   const body = h('div', { class: 'parent-body' });
   root.append(body);
   if (profiles().length > 1) body.append(h('p', { class: 'pill' }, `A ver os dados de: ${activeProfile().name || 'criança'} `, h('a', { href: '#/pais/perfis' }, '(trocar)')));
-  ({ resumo, em: emTab, materias, tpc: tpcTab, testes: testesTab, correcoes, conteudos, perfis: perfisTab, definicoes, dados }[tab] || resumo)(body);
+  ({ resumo, em: emTab, materias, tpc: tpcTab, escola: escolaTab, testes: testesTab, correcoes, conteudos, perfis: perfisTab, definicoes, dados }[tab] || resumo)(body);
 }
 
 // ---------- PIN ----------

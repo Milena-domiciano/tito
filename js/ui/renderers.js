@@ -70,12 +70,18 @@ export function renderExercise(e, api) {
 const RENDER = {
   choice(e, api) {
     const grid = h('div', { class: 'choices' + (e.bigOptions ? ' big' : '') + (e.options.length === 4 ? ' four' : '') });
+    let picked = null;
     const btns = e.options.map((o, i) => {
-      const b = h('button', { type: 'button', class: 'choice' + (e.emojiOptions ? ' emoji' : ''), onclick: () => { if (!b.disabled) api.submit(i); } }, o);
+      const b = h('button', { type: 'button', class: 'choice' + (e.emojiOptions ? ' emoji' : ''), 'aria-pressed': api.exam ? 'false' : null, onclick: () => {
+        if (b.disabled) return;
+        if (api.exam) { picked = picked === i ? null : i; btns.forEach((x, k) => { x.classList.toggle('picked', k === picked); x.setAttribute('aria-pressed', String(k === picked)); }); sfx('tap'); api.changed?.(); return; }
+        api.submit(i);
+      } }, o);
       grid.append(b); return b;
     });
     return {
-      el: grid, needsCheck: false,
+      el: grid, needsCheck: false, getResponse: () => picked, isEmpty: () => picked == null,
+      setResponse(v) { picked = v; btns.forEach((x, k) => x.classList.toggle('picked', k === v)); },
       markWrong(i) { btns[i].classList.add('tried'); btns[i].disabled = true; },
       showCorrect() { btns[e.answer].classList.add('correct'); btns.forEach(b => (b.disabled = true)); },
       lock() { btns.forEach(b => (b.disabled = true)); },
@@ -83,9 +89,10 @@ const RENDER = {
   },
 
   input(e, api) {
-    const numeric = e.inputMode === 'numeric';
-    const inp = h('input', { class: 'answer-input', type: 'text', inputmode: numeric ? 'none' : 'text', autocomplete: 'off', autocorrect: 'off', autocapitalize: 'off', spellcheck: 'false',
+    const numeric = e.inputMode === 'numeric' && !api.exam;
+    const inp = h('input', { class: 'answer-input', type: 'text', inputmode: e.inputMode === 'numeric' ? (api.exam ? 'decimal' : 'none') : 'text', autocomplete: 'off', autocorrect: 'off', autocapitalize: 'off', spellcheck: 'false',
       'aria-label': 'Resposta', readonly: numeric ? true : null, enterkeyhint: 'done' });
+    if (api.exam) inp.addEventListener('input', () => api.changed?.());
     inp.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') api.check(); });
     const wrap = h('div', { class: 'input-wrap' }, inp);
     if (numeric) {
@@ -96,7 +103,7 @@ const RENDER = {
       });
       wrap.append(keypad(inp, () => api.check()));
     }
-    setTimeout(() => { if (!numeric) inp.focus(); else inp.focus({ preventScroll: true }); }, 50);
+    if (!api.exam) setTimeout(() => { if (!numeric) inp.focus(); else inp.focus({ preventScroll: true }); }, 50);
     return { el: wrap, needsCheck: !numeric, getResponse: () => inp.value, reset() { inp.value = ''; }, isEmpty: () => !inp.value.trim(),
       showCorrect() { inp.value = String(e.answer); inp.classList.add('correct'); }, lock() { inp.disabled = true; wrap.querySelector('.keypad')?.remove(); } };
   },
@@ -113,7 +120,7 @@ const RENDER = {
           h('button', { class: 'btn small', type: 'button', onclick: (ev) => { ev.target.textContent = e.speak; } }, 'mostrar ao adulto')),
       inp);
     if (has) setTimeout(() => speak(e.speak, { auto: true }), 350);
-    setTimeout(() => inp.focus(), 60);
+    if (!api.exam) setTimeout(() => inp.focus(), 60);
     return { el: box, needsCheck: true, getResponse: () => inp.value, reset() { inp.value = ''; }, isEmpty: () => !inp.value.trim(),
       showCorrect() { inp.value = e.answer; inp.classList.add('correct'); }, lock() { inp.disabled = true; } };
   },
@@ -191,6 +198,7 @@ const RENDER = {
       const isPunct = /^[.!?,]$/.test(t);
       const b = h('button', { type: 'button', class: 'tapitem' + (isPunct ? ' punct' : ''), disabled: isPunct || null, onclick: () => {
         sfx('tap');
+        if (!e.multi && api.exam) { chosen.clear(); chosen.add(i); btns.forEach((x, k) => x.classList.toggle('on', k === i)); api.changed?.(); return; }
         if (!e.multi) { api.submit([i]); return; }
         chosen.has(i) ? chosen.delete(i) : chosen.add(i);
         b.classList.toggle('on', chosen.has(i));

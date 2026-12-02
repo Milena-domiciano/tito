@@ -11,6 +11,7 @@ Aplicação educativa para crianças do **2.º ano do ensino básico**, com **Po
 | Documento | Conteúdo |
 |---|---|
 | [INSTALACAO.md](INSTALACAO.md) | Publicar gratuitamente, instalar no iPhone, usar no computador, atualizar, cópias de segurança |
+| [PREPARACAO_TESTES.md](PREPARACAO_TESTES.md) | **Versão 3:** Preparação para os Testes — 162 fichas de avaliação, modos de treino e avaliação, próximo teste, fichas da escola com OCR local |
 | [ESTUDO_DO_MEIO.md](ESTUDO_DO_MEIO.md) | **Versão 2:** Estudo do Meio, perfis e mascotes. Funcionalidades, matriz AE, exercícios por tema, limitações |
 | [CURRICULO.md](CURRICULO.md) | Referências às Aprendizagens Essenciais de Português e Matemática e justificação dos conteúdos extra |
 | [docs/ESPEC_ESTUDO_DO_MEIO.md](docs/ESPEC_ESTUDO_DO_MEIO.md) | Guia para escrever novos exercícios de Estudo do Meio (formato e regras) |

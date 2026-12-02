@@ -15,6 +15,7 @@ import { perfisScreen, mascoteScreen } from './screens/perfis.js';
 import { explorarScreen } from './screens/explorar.js';
 import { labScreen } from './screens/laboratorio.js';
 import { curiosidadeScreen } from './screens/curiosidade.js';
+import { testesScreen, fichaScreen, historicoScreen, proximoTesteScreen } from './screens/escola.js';
 
 export { APP_VERSION, applySettings };
 
@@ -37,10 +38,14 @@ const ROUTES = [
   [/^explorar(?:\/(.+))?$/, explorarScreen],
   [/^laboratorio(?:\/(.+))?$/, labScreen],
   [/^curiosidade$/, curiosidadeScreen],
+  [/^testes(?:\/(pt|mat|em))?$/, testesScreen],
+  [/^ficha\/(.+)$/, fichaScreen],
+  [/^historico$/, (root) => historicoScreen(root)],
+  [/^proximo-teste$/, proximoTesteScreen],
   [/^pais(?:\/(.+))?$/, paisScreen],
 ];
 // Ecrãs em que a criança está a estudar (contam para o tempo de estudo)
-const ACTIVE = /^(licao|praticar|rever|jogo\/|tpc\/|missao|explorar\/|laboratorio\/|curiosidade)/;
+const ACTIVE = /^(licao|praticar|rever|jogo\/|tpc\/|missao|explorar\/|laboratorio\/|curiosidade|ficha\/)/;
 const CHOSEN_KEY = 'tito-perfil-escolhido';
 
 let currentRoute = '';

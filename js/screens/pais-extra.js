@@ -146,15 +146,20 @@ export function testesTab(b) {
   const date = h('input', { class: 'inp small', type: 'date', min: today() });
   const box = h('div', { class: 'checks' });
   const draw = () => { clear(box); TOPICOS.filter(t => t.disc === disc.value && t.id !== 'pt.escrita').forEach(t => box.append(h('label', { class: 'check' }, h('input', { type: 'checkbox', value: t.id }), ` ${t.emoji} ${t.nome}`))); };
-  disc.onchange = draw; draw();
-  b.append(h('section', { class: 'card' }, h('h2', {}, '📅 Próximo teste da escola'),
+  const difBox = h('div', { class: 'checks' });
+  const drawDif = () => { clear(difBox); TOPICOS.filter(t => t.disc === disc.value && t.id !== 'pt.escrita').forEach(t => difBox.append(h('label', { class: 'check' }, h('input', { type: 'checkbox', value: t.id }), ` ${t.emoji} ${t.nome}`))); };
+  disc.onchange = () => { draw(); drawDif(); }; draw(); drawDif();
+  const minutos = h('input', { class: 'inp small', type: 'number', min: 5, max: 60, value: 15 });
+  b.append(h('section', { class: 'card' }, h('h2', {}, '📅 O Meu Próximo Teste'),
     h('p', { class: 'muted' }, 'Indique a data e a matéria do teste. A aplicação cria um plano de revisão até lá (começando pelo que a criança domina menos) e mostra no ecrã inicial a revisão de cada dia.'),
-    h('div', { class: 'row gap wrap' }, field('Disciplina', disc), field('Data do teste', date)), h('div', { class: 'field' }, h('span', {}, 'Matéria que sai no teste'), box),
+    h('div', { class: 'row gap wrap' }, field('Disciplina', disc), field('Data do teste', date), field('Tempo de estudo por dia (min)', minutos)), h('div', { class: 'field' }, h('span', {}, 'Matéria que sai no teste'), box),
+    h('details', {}, h('summary', {}, 'Conteúdos em que a criança tem dificuldades (opcional)'), difBox),
     h('button', { class: 'btn primary', type: 'button', onclick: () => {
       const topics = [...box.querySelectorAll('input:checked')].map(i => i.value);
       if (!date.value || diasAte(date.value) < 0) { toast('Escolha uma data a partir de hoje.'); return; }
       if (!topics.length) { toast('Escolha pelo menos uma matéria.'); return; }
-      s.tests.push({ id: 't' + Date.now(), disc: disc.value, date: date.value, topics }); save(true); toast('Teste registado e plano criado.'); refresh(b, 'testes');
+      const dificuldades = [...difBox.querySelectorAll('input:checked')].map(i => i.value);
+      s.tests.push({ id: 't' + Date.now(), disc: disc.value, date: date.value, topics, dificuldades, minutos: Math.max(5, Math.min(60, Number(minutos.value) || 15)) }); save(true); toast('Teste registado e plano criado.'); refresh(b, 'testes');
     } }, 'Guardar e criar plano')));
   const futuros = s.tests.filter(t => diasAte(t.date) >= 0).sort((a, c) => a.date.localeCompare(c.date));
   for (const t of futuros) {

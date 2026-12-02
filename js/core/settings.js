@@ -2,7 +2,7 @@
 import { getState } from './store.js';
 import { setCustom } from '../gen/index.js';
 
-export const APP_VERSION = '2.0.0';
+export const APP_VERSION = '3.0.0';
 
 export function applySettings() {
   const s = getState().settings;

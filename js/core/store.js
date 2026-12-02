@@ -36,6 +36,9 @@ export function defaultState() {
     reviews: [],      // textos livres para correção do adulto
     tests: [],        // próximos testes da escola (plano de revisão)
     seenItems: [],    // itens do banco de Estudo do Meio já vistos (cobertura das AE)
+    avaliacoes: [],   // fichas de avaliação realizadas (resultados, correções)
+    fichasCustom: [], // fichas personalizadas criadas pelo adulto
+    docs: [],         // documentos da escola (metadados e texto validado; os ficheiros ficam no IndexedDB)
     custom: { palavras: [], exercicios: [] },
   };
 }
@@ -53,7 +56,7 @@ export function migrate(s) {
   out.rewards.equipped = { ...d.rewards.equipped, ...((s.rewards || {}).equipped || {}) };
   out.custom = { ...d.custom, ...(s.custom || {}) };
   for (const k of ['topics', 'days']) out[k] = s[k] && typeof s[k] === 'object' ? s[k] : {};
-  for (const k of ['history', 'hw', 'reviews', 'tests', 'seenItems']) out[k] = Array.isArray(s[k]) ? s[k] : [];
+  for (const k of ['history', 'hw', 'reviews', 'tests', 'seenItems', 'avaliacoes', 'fichasCustom', 'docs']) out[k] = Array.isArray(s[k]) ? s[k] : [];
   out.version = SCHEMA_VERSION;
   return out;
 }

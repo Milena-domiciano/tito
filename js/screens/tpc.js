@@ -82,7 +82,7 @@ export function tpcPlay(root, id) {
 }
 
 // ---------- Impressão ----------
-function printableExercise(e, n) {
+export function printableExercise(e, n) {
   let body = '';
   switch (e.type) {
     case 'choice': body = `<ol type="A" class="p-opts">${e.options.map(o => `<li>☐ ${esc(o)}</li>`).join('')}</ol>`; break;
@@ -114,7 +114,7 @@ export function printHW(hw, { solutions = false, only = 'ficha' } = {}) {
     ${solutions ? `<section class="p-sol"><h2>Soluções (para o adulto)</h2><ol class="p-sol-list">${sol}</ol></section>` : ''}
   </div>`);
 }
-function printDoc(html) {
+export function printDoc(html) {
   const div = document.createElement('div');
   div.id = 'print-area'; div.innerHTML = html;
   document.body.append(div);

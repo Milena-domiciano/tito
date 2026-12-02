@@ -152,3 +152,45 @@ Testes novos de perfis e amigos em `adaptive.test.mjs`:
   - 8 desbloqueiam-se com estrelas: óculos de sol, flor, laço ao pescoço, gorro, medalha, chapéu de cozinheiro, chapéu de pirata e tiara de estrelas.
   - 2 desbloqueiam-se com medalhas: a lupa de explorador e os óculos de cientista.
 - **Testes:** 85/85 aprovados.
+
+
+---
+
+# Versão 3: Preparação para os Testes (02/12/2026)
+
+## Testes automatizados
+
+Comando: `node --test tests/*.test.mjs`. **Resultado: 93 testes, 93 aprovados, 0 falhados.**
+
+O ficheiro novo `fichas.test.mjs` verifica:
+- **Textos de leitura:** 30 textos, 10 por período; as respostas são válidas e a frase de «completar» existe no texto.
+- **Catálogo:** 162 fichas, com pelo menos 10 por disciplina e por período.
+- **Cada uma das 162 fichas:**
+  - as cotações somam 100 e cada grupo soma a sua cotação;
+  - não há perguntas repetidas;
+  - todas as matérias pertencem ao período;
+  - todas as respostas certas dão a cotação toda (exceto as respostas escritas, que ficam por corrigir e impedem uma classificação definitiva);
+  - tudo em branco dá 0.
+- **Determinismo:** a mesma ficha sai sempre igual, e a variante e as outras fichas são diferentes.
+- **Matérias não lecionadas:** são substituídas.
+- **Correção parcial** proporcional.
+- **Fichas personalizadas:** respeitam as matérias, o número de perguntas e o tipo.
+- **Escala de menções.**
+
+## Testes no browser (Chromium, ecrã de iPhone)
+
+| Teste | Resultado |
+|---|---|
+| 13 páginas novas (área, listas por disciplina, capas de fichas dos 8 momentos, histórico, próximo teste) | ✅ sem erros |
+| **Modo de avaliação** (ficha de Português com 18 perguntas): responder a algumas, deixar outras, rever, confirmar a entrega com perguntas por responder | ✅ |
+| Classificação provisória enquanto havia 1 resposta escrita por corrigir; correção pelo adulto (5 pontos) → classificação final 22% | ✅ |
+| **Modo de treino** (Estudo do Meio, 12 perguntas) → registado no histórico | ✅ |
+| Histórico: evolução, médias por disciplina, resultados por matéria | ✅ |
+| Impressão: ficha sem respostas (cabeçalho escolar), com soluções (17), critérios (21 linhas), relatório individual | ✅ |
+| O Meu Próximo Teste: plano de 20 min por dia com lição, exercícios, jogo e simulação; a simulação abre como ficha | ✅ |
+| **OCR local** de uma imagem com texto impresso | ✅ texto lido corretamente |
+| **PDF** com texto digital | ✅ texto extraído |
+| Sugestão de matérias a partir do texto | ✅ (corrigido um falso positivo: «lh» em «Sublinha») |
+| Regressão: 22 ecrãs anteriores | ✅ sem erros |
+
+**Continua sem teste:** o Safari num iPhone real, incluindo o OCR no iPhone (precisa de iOS 16 ou mais recente).
