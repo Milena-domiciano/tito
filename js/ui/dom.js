@@ -62,3 +62,18 @@ export function downloadFile(name, content, type = 'application/json') {
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   }
 }
+
+// ---------- Navegação ----------
+// Mudar para o endereço em que já se está não dispara «hashchange» (o ecrã não mudava ao sair de um exercício).
+// irPara() força sempre a mudança de ecrã; voltar() regressa ao ecrã anterior ou, se não houver, ao indicado.
+let anterior = '';
+window.addEventListener('hashchange', (ev) => {
+  if (ev.oldURL) { const i = ev.oldURL.indexOf('#'); anterior = i >= 0 ? ev.oldURL.slice(i) : '#/'; }
+});
+export function irPara(hash) {
+  if (location.hash === hash || (hash === '#/' && !location.hash)) window.dispatchEvent(new HashChangeEvent('hashchange'));
+  else location.hash = hash;
+}
+export function voltar(fallback = '#/') {
+  irPara(anterior && anterior !== location.hash ? anterior : fallback);
+}

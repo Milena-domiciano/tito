@@ -1,4 +1,4 @@
-import { h, svgEl } from '../ui/dom.js';
+import { h, svgEl, irPara } from '../ui/dom.js';
 import { topBar } from './home.js';
 import { DISCIPLINAS, TOPICOS, TOPICO, temasDe } from '../content/curriculo.js';
 import { isEnabled, status, mastery, levelOf } from '../core/adaptive.js';
@@ -56,5 +56,5 @@ export function licaoScreen(root, id) {
 
 function practice(root, t, n) {
   const slots = Array.from({ length: n }, () => ({ topic: t.id }));
-  runSession(root, { title: 'Praticar', slots, onFinish: () => { location.hash = `#/aprender/${t.disc}`; }, onExit: () => { location.hash = `#/licao/${t.id}`; } });
+  runSession(root, { title: 'Praticar', slots, onFinish: () => irPara(`#/aprender/${t.disc}`), onExit: () => irPara(`#/licao/${t.id}`) });
 }

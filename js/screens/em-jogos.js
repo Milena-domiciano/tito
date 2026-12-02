@@ -1,5 +1,5 @@
 // Jogos de Estudo do Meio — cada um com uma finalidade pedagógica explícita.
-import { h, clear, svgEl } from '../ui/dom.js';
+import { h, clear, svgEl, irPara } from '../ui/dom.js';
 import { runSession, burst } from '../ui/player.js';
 import { titoSays, titoSVG } from '../ui/mascot.js';
 import { getState, save } from '../core/store.js';
@@ -26,7 +26,7 @@ export const JOGOS_EM = [
   { id: 'em-tempo', nome: 'O Detetive do Tempo', emoji: '🕵️', obj: 'Ordenar acontecimentos numa linha de tempo, reconhecer estações e ler calendários (AE S2, N15).', disc: 'em' },
 ];
 
-const back = () => { if (sessionStorage.getItem('tito-mission-game')) { sessionStorage.removeItem('tito-mission-game'); location.hash = '#/resumo'; } else location.hash = '#/jogos/em'; };
+const back = () => { if (sessionStorage.getItem('tito-mission-game')) { sessionStorage.removeItem('tito-mission-game'); irPara('#/resumo'); } else irPara('#/jogos/em'); };
 const exitBtn = () => h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Sair', onclick: back }, '✕');
 function fim(root, { title, text, stars, again, gameId }) {
   addStars(stars);

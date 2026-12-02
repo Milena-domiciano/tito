@@ -1,3 +1,4 @@
+import { irPara, voltar } from '../ui/dom.js';
 import { TOPICO } from '../content/curriculo.js';
 import { runSession } from '../ui/player.js';
 
@@ -9,7 +10,7 @@ export function praticarScreen(root, ids) {
   runSession(root, {
     title: list.length === 1 ? 'Treino' : 'Revisão',
     slots,
-    onFinish: () => { location.hash = '#/rever'; },
-    onExit: () => { history.back(); },
+    onFinish: () => irPara('#/rever'),
+    onExit: () => voltar(list.length === 1 ? `#/licao/${list[0]}` : '#/rever'),
   });
 }

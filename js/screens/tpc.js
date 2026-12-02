@@ -1,5 +1,5 @@
 // Trabalhos de casa: fichas interativas criadas pelo adulto (ou TPC diário automático) e impressão com soluções.
-import { h, clear } from '../ui/dom.js';
+import { h, clear, irPara } from '../ui/dom.js';
 import { topBar } from './home.js';
 import { getState, save, today } from '../core/store.js';
 import { generate, answerText } from '../gen/index.js';
@@ -76,7 +76,7 @@ export function tpcPlay(root, id) {
       save(true);
       location.hash = '#/tpc';
     },
-    onExit: () => { location.hash = '#/tpc'; },
+    onExit: () => irPara('#/tpc'),
     finishTitle: hw.mode === 'avaliacao' ? 'Ficha de avaliação terminada! 🎉' : 'TPC terminado! 🎉',
   });
 }

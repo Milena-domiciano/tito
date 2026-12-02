@@ -1,7 +1,7 @@
 // «Missão do Dia»: sessão diária equilibrada e adaptada ao progresso.
 // Aquecimento → disciplinas escolhidas (Português, Matemática, Estudo do Meio) → revisão → mini-jogo → resumo.
 // Sem penalizações por dias sem estudo; no fim sugere-se uma pausa.
-import { h, clear, svgEl } from '../ui/dom.js';
+import { h, clear, svgEl, irPara } from '../ui/dom.js';
 import { topBar } from './home.js';
 import { getState, save, dayStats } from '../core/store.js';
 import { pickTopics, reviewTopics, levelOf } from '../core/adaptive.js';
@@ -66,7 +66,7 @@ export function missaoScreen(root) {
     clear(root);
     runSession(root, {
       title: '🚀 Missão do Dia', slots, showSummary: false,
-      onExit: () => { location.hash = '#/'; },
+      onExit: () => irPara('#/'),
       onFinish: (sum) => {
         clear(root);
         root.append(titoSays(`Parte de estudo concluída! Agora o mini-jogo: <b>${jogo.emoji} ${jogo.nome}</b>.`, { mood: 'festa' }),

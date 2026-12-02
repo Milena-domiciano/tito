@@ -1,6 +1,6 @@
 // «Preparação para os Testes»: fichas de avaliação por disciplina e período, modo treino/avaliação,
 // histórico de avaliações e «O Meu Próximo Teste».
-import { h, clear, svgEl, toast } from '../ui/dom.js';
+import { h, clear, svgEl, toast, irPara } from '../ui/dom.js';
 import { topBar } from './home.js';
 import { getState, save, today } from '../core/store.js';
 import { MOMENTOS, MOMENTO, CATALOGO, DISC_NOMES, mencao, temasAte } from '../content/fichas/modelos.js';
@@ -127,7 +127,7 @@ export function fichaScreen(root, id) {
   function avaliacao() {
     ficha.duracao = Number(dur.value) || ficha.duracao;
     runExam(root, ficha, {
-      nome, timer: timer.checked, onExit: () => { location.hash = `#/testes/${ficha.disc}`; },
+      nome, timer: timer.checked, onExit: () => irPara(`#/testes/${ficha.disc}`),
       onDone: (rec, f, respostas) => relatorio(root, f, rec, respostas, {
         novaVariante: () => { location.hash = `#/ficha/${ficha.baseId}~v${(ficha.variante || 0) + 1}`; },
         treinar: (temas) => { location.hash = `#/praticar/${temas.join('+')}`; },
@@ -140,7 +140,7 @@ export function fichaScreen(root, id) {
     clear(root);
     runSession(root, {
       title: `🏋️ ${ficha.disciplina} — treino`, slots, mode: 'aprendizagem',
-      onExit: () => { location.hash = `#/ficha/${id}`; },
+      onExit: () => irPara(`#/ficha/${id}`),
       onFinish: (sum) => {
         // cotação: conta as perguntas acertadas à primeira (as de escrita ficam para o adulto)
         const cots = {}; slots.forEach(sl => { cots[sl.exercise.key] = sl.cot; });

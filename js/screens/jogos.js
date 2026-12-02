@@ -1,5 +1,5 @@
 // Jogos educativos — cada um com um objetivo pedagógico explícito e ligado a temas do currículo.
-import { h, clear, svgEl, confirmBox } from '../ui/dom.js';
+import { h, clear, svgEl, confirmBox, irPara } from '../ui/dom.js';
 import { topBar } from './home.js';
 import { runSession, burst } from '../ui/player.js';
 import { titoSays, titoSVG, pickFrase } from '../ui/mascot.js';
@@ -39,7 +39,7 @@ export function jogosScreen(root, disc) {
 }
 
 function played(id) { const g = getState().rewards.gamesPlayed; g[id] = (g[id] || 0) + 1; save(); }
-const backToGames = () => { if (sessionStorage.getItem('tito-mission-game')) { sessionStorage.removeItem('tito-mission-game'); location.hash = '#/resumo'; } else location.hash = '#/jogos'; };
+const backToGames = () => { if (sessionStorage.getItem('tito-mission-game')) { sessionStorage.removeItem('tito-mission-game'); irPara('#/resumo'); } else irPara('#/jogos'); };
 const exitBtn = (onExit) => h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Sair', onclick: onExit || backToGames }, '✕');
 
 function endScreen(root, { title, text, stars, again }) {

@@ -2,7 +2,7 @@
 // Modo «aprendizagem» (por omissão): corrige, dá pistas, explica passo a passo (com explicação alternativa)
 // e propõe um exercício semelhante. Modo «avaliação»: simula uma ficha da escola — sem pistas nem correções
 // durante a ficha; no fim mostra cada pergunta com a resposta certa e a explicação. Nunca penaliza.
-import { h, clear, svgEl, confirmBox } from './dom.js';
+import { h, clear, svgEl, confirmBox, voltar } from './dom.js';
 import { renderExercise, passageEl, visualEl, speakBtn } from './renderers.js';
 import { titoSVG, titoSays, pickFrase, speakerFor } from './mascot.js';
 import { generate, check, answerText } from '../gen/index.js';
@@ -57,7 +57,7 @@ export function runSession(root, cfg) {
     if (results.length && !(await confirmBox('Queres mesmo sair? O que já fizeste fica guardado.', 'Sair'))) return;
     window.speechSynthesis?.cancel();
     save(true);
-    cfg.onExit ? cfg.onExit(results) : history.back();
+    cfg.onExit ? cfg.onExit(results) : voltar('#/');
   };
 
   function show() {
@@ -214,7 +214,7 @@ export function runSession(root, cfg) {
       levelChanges.filter(c => c.change > 0).map(c => h('p', { class: 'pill ok' }, `⬆️ Subiste de nível em «${TOPICO[c.topic].nome}»!`)),
       novas.map(m => h('p', { class: 'pill medal' }, `${m.emoji} Nova medalha: ${m.nome}!`)),
       cfg.extraSummary || null,
-      h('div', { class: 'row center gap' }, h('button', { class: 'btn primary big', type: 'button', onclick: () => cfg.onFinish ? cfg.onFinish(summary) : history.back() }, cfg.finishLabel || 'Continuar ➜'))),
+      h('div', { class: 'row center gap' }, h('button', { class: 'btn primary big', type: 'button', onclick: () => cfg.onFinish ? cfg.onFinish(summary) : voltar('#/') }, cfg.finishLabel || 'Continuar ➜'))),
     correcao || '');
     if (getState().settings.animations) burst(root.querySelector('.summary'), 30);
   }
